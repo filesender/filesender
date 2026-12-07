@@ -13,7 +13,7 @@ FileSender supports.  If you want to contribute to a translation please follow t
 link to the FileSender 3.0 project in poeditor.com and follow the instructions you get
 there:
 
-[https://poeditor.com/join/project/RqXr9WBJwU](https://poeditor.com/join/project/RqXr9WBJwU)
+[https://poeditor.com/join/project/eRy7gOnoQh](https://poeditor.com/join/project/eRy7gOnoQh)
 
 After completing the sign-up process you should be able to add yourself to the language
 you want to contribute to or add a new language and start translating right away!
