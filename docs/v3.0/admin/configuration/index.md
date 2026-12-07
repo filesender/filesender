@@ -102,6 +102,10 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [performance_allow_direct_copy_from_put_to_disk](#performance_allow_direct_copy_from_put_to_disk)
 * [performance_allow_early_session_release](#performance_allow_early_session_release)
 * [allow_unaligned_readchunk_range_requests](#allow_unaligned_readchunk_range_requests)
+* [storage_filesystem_hash_check](#storage_filesystem_hash_check)
+* [storage_filesystem_read_retry](#storage_filesystem_read_retry)
+* [storage_filesystem_write_retry](#storage_filesystem_write_retry)
+* [storage_filesystem_retry_sleep](#storage_filesystem_retry_sleep)
 
 ## Shredding
 
@@ -142,6 +146,8 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [relay_unknown_feedbacks](#relay_unknown_feedbacks)
 * [translatable_emails_lifetime](#translatable_emails_lifetime)
 * [template_email_images](#template_email_images)
+* [report_bounces](#report_bounces)
+* [report_bounces_asap_then_daily_range](#report_bounces_asap_then_daily_range)
 
 ## General UI
 
@@ -174,6 +180,15 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [ui3_allow_selecting_files_on_transfer_details_page](#ui3_allow_selecting_files_on_transfer_details_page)
 * [valid_timezone_regex](#valid_timezone_regex)
 * [client_send_current_timezone_to_server](#client_send_current_timezone_to_server)
+* [ui_use_datepicker_for_transfer_expire_time_selection](#ui_use_datepicker_for_transfer_expire_time_selection)
+* [transfer_recipients_lang_selector_enabled](#transfer_recipients_lang_selector_enabled)
+* [theme_userpref_enabled](#theme_userpref_enabled)
+* [theme_override](#theme_override)
+* [upload_show_play_pause](#upload_show_play_pause)
+* [date_format_style](#date_format_style)
+* [time_format_style](#time_format_style)
+* [extension_whitelist_regex](#extension_whitelist_regex)
+* [test_for_unreadable_files](#test_for_unreadable_files)
 
 ## Transfers
 
@@ -228,6 +243,8 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [transfer_automatic_reminder](#transfer_automatic_reminder)
 * [owner_automatic_reminder](#owner_automatic_reminder)
 * [transfers_table_show_admin_full_path_to_each_file](#transfers_table_show_admin_full_path_to_each_file)
+* [create_transfer_uses_bulk_insert_threshold](#create_transfer_uses_bulk_insert_threshold)
+* [large_transfer_handling_maximum_files_to_show_inline_on_my_transfers_page](#large_transfer_handling_maximum_files_to_show_inline_on_my_transfers_page)
 
 ## Graphs
 
@@ -243,6 +260,10 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [terasender_start_mode](#terasender_start_mode)
 * [terasender_worker_max_chunk_retries](#terasender_worker_max_chunk_retries)
 * [stalling_detection](#stalling_detection)
+* [terasender_disableable](#terasender_disableable)
+* [terasender_worker_max_count](#terasender_worker_max_count)
+* [terasender_worker_xhr_timeout](#terasender_worker_xhr_timeout)
+* [terasender_worker_start_must_complete_within_ms](#terasender_worker_start_must_complete_within_ms)
 
 ## TeraReceiver (download module)
 
@@ -255,6 +276,7 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [download_chunk_size](#download_chunk_size)
 * [mac_unzip_name](#mac_unzip_name)
 * [mac_unzip_link](#mac_unzip_link)
+* [filesystemwritablefilestream_enabled](#filesystemwritablefilestream_enabled)
 
 ## Guest use
 
@@ -280,6 +302,7 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [guest_upload_page_hide_unchangable_options](#guest_upload_page_hide_unchangable_options)
 * [guest_can_be_made_to_link](#guest_can_be_made_to_link)
 * [guest_invite_using_get_a_link_email_placeholder](#guest_invite_using_get_a_link_email_placeholder)
+* [message_can_not_contain_urls_regex](#message_can_not_contain_urls_regex)
 
 ## Authentication
 
@@ -341,6 +364,7 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [trackingevents_lifetime](#trackingevents_lifetime)
 * [client_ip_key](#client_ip_key)
 * [exception_skip_logging](#exception_skip_logging)
+* [auditlog_must_be_n_days_longer_than_max_transfer_days_valid](#auditlog_must_be_n_days_longer_than_max_transfer_days_valid)
 
 ## Webservices API
 
@@ -350,6 +374,12 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [auth_remote_user_enabled](#auth_remote_user_enabled)
 * [auth_remote_user_autogenerate_secret](#auth_remote_user_autogenerate_secret)
 * [rest_allow_jsonp](#rest_allow_jsonp)
+* [advanced_validation_create_transfer](#advanced_validation_create_transfer)
+* [advanced_validation_create_guest](#advanced_validation_create_guest)
+* [advanced_validation_token](#advanced_validation_token)
+* [advanced_validation_user](#advanced_validation_user)
+* [advanced_validation_principal](#advanced_validation_principal)
+* [advanced_validation_transfer_options_not_available_but_selected](#advanced_validation_transfer_options_not_available_but_selected)
 
 ## Aggregate statistics
 
@@ -377,6 +407,8 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [statistics_table_rows_per_page](#statistics_table_rows_per_page)
 * [tenant_admin](#tenant_admin)
 * [cli_client_from_github](#cli_client_from_github)
+* [internal_use_only_running_on_ci](#internal_use_only_running_on_ci)
+* [testsuite_run_locally](#testsuite_run_locally)
 
 ## Data Protection
 
@@ -1208,6 +1240,47 @@ Default value to maintain AWS S3 compatibility is 1000. Other storage platforms 
 
 ---
 
+### storage_filesystem_hash_check
+
+* __description:__ verify the hash of every chunk written to and read from the filesystem chunked storage backend.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ false
+* __available:__ since version 2.37
+* __1.x name:__
+* __comment:__ costs CPU time per chunk, used by the filesystemChunked storage type
+
+### storage_filesystem_read_retry
+
+* __description:__ number of times a failed read of a chunk is retried before the operation is reported as failed.
+* __mandatory:__ no
+* __type:__ int
+* __default:__ 10
+* __available:__ since version 2.37
+* __1.x name:__
+* __comment:__ used by the filesystemChunked storage type
+
+### storage_filesystem_write_retry
+
+* __description:__ number of times a failed write of a chunk is retried before the operation is reported as failed.
+* __mandatory:__ no
+* __type:__ int
+* __default:__ 10
+* __available:__ since version 2.37
+* __1.x name:__
+* __comment:__ used by the filesystemChunked storage type
+
+### storage_filesystem_retry_sleep
+
+* __description:__ pause in microseconds between retries of a failed chunk read or write.
+* __mandatory:__ no
+* __type:__ int (microseconds)
+* __default:__ 400000 (400ms)
+* __available:__ since version 2.37
+* __1.x name:__
+* __comment:__ used by the filesystemChunked storage type
+
+
 ## Shredding
 
 ---
@@ -1511,6 +1584,26 @@ User language detection is done in the following order:
 * __1.x name:__
 * __comment:__ <span style="background-color:orange">this parameter will get a different name</span>
 
+### report_bounces
+
+* __description:__ controls when a bounce message is reported back to the sender.
+* __mandatory:__ no
+* __type:__ string
+* __default:__ asap
+* __available:__ since version 2.0
+* __1.x name:__
+* __comment:__ one of asap, asap_then_daily, daily or false. With asap_then_daily bounces are reported immediately inside the window given by report_bounces_asap_then_daily_range and collected for the daily run afterwards
+
+### report_bounces_asap_then_daily_range
+
+* __description:__ length in seconds of the window after a transfer is created in which bounces are reported immediately when report_bounces is set to asap_then_daily.
+* __mandatory:__ no
+* __type:__ int (seconds)
+* __default:__ 900 (15 minutes)
+* __available:__ since version 2.0
+* __1.x name:__
+
+
 
 ### translatable_emails_lifetime
 
@@ -1791,6 +1884,92 @@ Inside of files_downloaded.mail.php for example
 * __available:__ since version 2.48
 * __comment:__ If you are performing a major upgrade you might like to retain an original FileSender installation in read only mode so users can continue to download existing files and redirect visitors to a new site for new uploads. This may be useful for upgrading between major FileSender releases such as the 2.x series to the 3.x series and also for change in infrastructure such as moving to different disk pools or storage back ends.
 
+### ui_use_datepicker_for_transfer_expire_time_selection
+
+* __description:__ show a date picker instead of a numeric input when the sender selects the expiry time of a transfer.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ false
+* __available:__ since version 3.0
+* __1.x name:__
+
+### transfer_recipients_lang_selector_enabled
+
+* __description:__ let the sender choose the language of the notification email for each recipient.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ false
+* __available:__ since version 2.0
+* __1.x name:__
+
+### theme_userpref_enabled
+
+* __description:__ allow a user to store a theme preference.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ false
+* __available:__ since version 3.0
+* __1.x name:__
+
+### theme_override
+
+* __description:__ force a theme by name for all users, ignoring stored preferences.
+* __mandatory:__ no
+* __type:__ string
+* __default:__ false
+* __available:__ since version 3.0
+* __1.x name:__
+* __comment:__ the value is the theme name that is handed to the interface at load time
+
+### upload_show_play_pause
+
+* __description:__ show a play and pause control on the upload page while a transfer is uploading.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ false
+* __available:__ since version 3.0
+* __1.x name:__
+
+### date_format_style
+
+* __description:__ style used to format dates in the interface.
+* __mandatory:__ no
+* __type:__ string
+* __default:__ medium
+* __available:__ since version 3.0
+* __1.x name:__
+* __comment:__ one of full, long, medium or short
+
+### time_format_style
+
+* __description:__ style used to format times in the interface.
+* __mandatory:__ no
+* __type:__ string
+* __default:__ medium
+* __available:__ since version 3.0
+* __1.x name:__
+* __comment:__ one of full, long, medium or short
+
+### extension_whitelist_regex
+
+* __description:__ regular expression that a file extension has to match before an upload is accepted.
+* __mandatory:__ no
+* __type:__ string (regular expression)
+* __default:__ ^[a-zA-Z0-9]*$
+* __available:__ since version 2.0
+* __1.x name:__
+* __comment:__ checked in the browser when the files are selected. Set it to an empty string to allow any extension. Server side checks such as ban_extension still apply
+
+### test_for_unreadable_files
+
+* __description:__ check in the browser that the selected files can actually be read before the upload starts, so that unreadable files are reported early.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ true
+* __available:__ since version 3.0
+* __1.x name:__
+
+
 
 ### template_config_values_that_can_be_read_in_templates
 * __description:__  An array of configuration keys that can be exposed to the templates. If this setting is 'false' it will be ignored. If a key is not listed here it should not be readable through the cfg: mechanism in the language translations.
@@ -1824,6 +2003,27 @@ Inside of files_downloaded.mail.php for example
 
 
 ### ui3_allow_selecting_files_on_transfer_details_page
+
+### create_transfer_uses_bulk_insert_threshold
+
+* __description:__ number of files from which a new transfer is written with a bulk insert instead of one insert per file.
+* __mandatory:__ no
+* __type:__ int
+* __default:__ 0
+* __available:__ since version 2.69
+* __1.x name:__
+* __comment:__ 0 disables the bulk insert
+
+### large_transfer_handling_maximum_files_to_show_inline_on_my_transfers_page
+
+* __description:__ maximum number of files to show inline on the my transfers page for large transfers.
+* __mandatory:__ no
+* __type:__ int
+* __default:__ -1
+* __available:__ since version 2.69
+* __1.x name:__
+* __comment:__ the key is present in ConfigDefaults but is not referenced by the current code
+
 * __description:__  Allow the user to select which files to download in an archive on the transfers details page.
 * __mandatory:__ no
 * __type:__ bool
@@ -2514,6 +2714,45 @@ This is only for old, existing transfers which have no roundtriptoken set.
      be able to see the email address of each authenticated user who
      has downloaded each file. One should be aware of and accept this
      arrangement before enabling this feature for a FileSender
+
+### terasender_disableable
+
+* __description:__ allow the user to switch TeraSender off on the upload page and fall back to a single stream upload.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ true
+* __available:__ since version 2.0
+* __1.x name:__
+* __comment:__ only has an effect when terasender_enabled is true
+
+### terasender_worker_max_count
+
+* __description:__ maximum number of TeraSender workers, that is parallel chunk uploads, per browser.
+* __mandatory:__ no
+* __type:__ int
+* __default:__ 30
+* __available:__ since version 3.0
+* __1.x name:__
+* __comment:__ lower this on servers with limited CPU or few database connections
+
+### terasender_worker_xhr_timeout
+
+* __description:__ time in milliseconds a TeraSender worker waits for a single chunk request to complete.
+* __mandatory:__ no
+* __type:__ int (milliseconds)
+* __default:__ 3600000 (one hour)
+* __available:__ since version 2.6
+* __1.x name:__
+
+### terasender_worker_start_must_complete_within_ms
+
+* __description:__ time in milliseconds a TeraSender worker gets to complete its start handshake.
+* __mandatory:__ no
+* __type:__ int (milliseconds)
+* __default:__ 180000 (three minutes)
+* __available:__ since version 2.6
+* __1.x name:__
+
      installation.
 
      Note that if a regular user visits a download link and they are
@@ -2596,6 +2835,17 @@ This is only for old, existing transfers which have no roundtriptoken set.
 * __default:__ 1024 * 1024 * 1024
 * __available:__ since version 2.0
 * __comment:__ only useful when you enable upload_graph_bulk_display
+
+### filesystemwritablefilestream_enabled
+
+* __description:__ enable the download sink that writes the file directly to the local file system through the File System Access API.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ false
+* __available:__ since version 2.69
+* __1.x name:__
+* __comment:__ only available in browsers that implement that API
+
 
 
 ### upload_graph_use_cache_table
@@ -2798,6 +3048,16 @@ This is only for old, existing transfers which have no roundtriptoken set.
 * __*Available options:*__
 	* __email\_upload\_started:__ send the guest invitation owner an email when the guest upload is complete.
 	* __email\_upload\_page_access:__ send the guest invitation owner an email when the guest accesses the upload page.
+
+### message_can_not_contain_urls_regex
+
+* __description:__ regular expression that is used on the guest and invitation pages to reject a message that contains a URL.
+* __mandatory:__ no
+* __type:__ string (regular expression)
+* __default:__ (empty, check disabled)
+* __available:__ since version 2.0
+* __1.x name:__
+
 	* __valid\_only\_one_time:__ the guest invitation can be used for one transfer only.
 	* __does\_not\_expire:__ the guest invitation can be used until it is explicitly expired by the owner.  Combine with can_only_send_to_me to create a permanent file upload link that can be put in an email signature.
 	* __can\_only\_send\_to_me:__ the recipient for this guest invitation is fixed, the guest can not choose their own recipients.
@@ -3488,6 +3748,17 @@ setting will have no meaning if you have a type=callable.
 For a type of syslog you can also supply the indent and facility.
 Facility sets the syslog facility used.  Standard PHP syslog function parameters
 
+### auditlog_must_be_n_days_longer_than_max_transfer_days_valid
+
+* __description:__ number of days the audit log has to be kept longer than the maximum validity of a transfer.
+* __mandatory:__ no
+* __type:__ int (days)
+* __default:__ 14
+* __available:__ since version 3.0
+* __1.x name:__
+* __comment:__ used when the configuration is checked
+
+
 When using a type of callable (which is an advanced application): "I
 give you something you can call to log". There is one mandatory
 parameter "callback" which must be a php function. That will be called
@@ -3621,6 +3892,61 @@ $config['log_facilities'] =
 * __mandatory:__ no
 * __type:__ boolean/int (days).  Set to false to disable.
 * __default:__ 31
+
+### advanced_validation_create_transfer
+
+* __description:__ validate the type and format of every field of a create transfer REST request before it is used.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ true
+* __available:__ since version 3.0
+* __1.x name:__
+
+### advanced_validation_create_guest
+
+* __description:__ validate the type and format of every field of a create guest REST request before it is used.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ true
+* __available:__ since version 3.0
+* __1.x name:__
+
+### advanced_validation_token
+
+* __description:__ validate the type and format of every field of a token REST request before it is used.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ true
+* __available:__ since version 3.0
+* __1.x name:__
+
+### advanced_validation_user
+
+* __description:__ validate the type and format of every field of a user REST request before it is used.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ true
+* __available:__ since version 3.0
+* __1.x name:__
+
+### advanced_validation_principal
+
+* __description:__ validate the type and format of every field of a principal REST request before it is used.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ true
+* __available:__ since version 3.0
+* __1.x name:__
+
+### advanced_validation_transfer_options_not_available_but_selected
+
+* __description:__ reject a create transfer request when transfer options are selected that are not available on the server.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ false
+* __available:__ since version 2.69
+* __1.x name:__
+
 * __available:__ since version 2.42
 * __1.x name:__
 * __comment:__ Use this setting to control the privacy footprint of your FileSender service.
@@ -3869,6 +4195,27 @@ $config['rest_allow_jsonp'] = array(
 * __type:__ int
 * __default:__ 0
 * __available:__ since version 2.5
+
+### internal_use_only_running_on_ci
+
+* __description:__ internal flag that tells FileSender it is running inside the continuous integration environment.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ false
+* __available:__ since version 2.37
+* __1.x name:__
+* __comment:__ internal, do not set this on a production system
+
+### testsuite_run_locally
+
+* __description:__ internal flag used when the test suite is run on a local machine.
+* __mandatory:__ no
+* __type:__ boolean
+* __default:__ false
+* __available:__ since version 2.1
+* __1.x name:__
+* __comment:__ internal, do not set this on a production system
+
 * __1.x name:__
 * __comment:__
 
