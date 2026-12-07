@@ -113,7 +113,7 @@ try {
             }
         }
         
-    } elseif(Auth::isAuthenticated()) {
+    } elseif(Auth::isAuthenticated() && !Auth::isGuest()) {
         // Direct owner/admin download
         if(!Auth::isAdmin()) {
             $not_owned_files = array();

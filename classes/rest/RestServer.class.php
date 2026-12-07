@@ -133,6 +133,37 @@ class RestServer
                 }
             }
 
+
+            if(Auth::isGuest()) {
+                if( $endpoint == "guest") {
+                    throw new RestAuthenticationRequiredException();
+                } elseif( $endpoint == "transfer") {
+                    if (!in_array($method, array('post', 'put'))) {
+                        Logger::info("RestServer isGuest, BAD tranfer method $method ");
+                        throw new RestException('rest_method_not_allowed', 405);
+                    }
+                } elseif( $endpoint == "file") {
+                    if (!in_array($method, array('put'))) {
+                        Logger::info("RestServer isGuest, BAD file method $method ");
+                        throw new RestException('rest_method_not_allowed', 405);
+                    }
+                } elseif( $endpoint == "lang") {
+                    if (!in_array($method, array('get'))) {
+                        Logger::info("RestServer isGuest, BAD lang method $method ");
+                        throw new RestException('rest_method_not_allowed', 405);
+                    }
+                } elseif( $endpoint == "principal") {
+                    if (!in_array($method, array('put'))) {
+                        Logger::info("RestServer isGuest, BAD lang method $method ");
+                        throw new RestException('rest_method_not_allowed', 405);
+                    }
+                } else {
+                    Logger::info("RestServer isGuest, BAD ENDPOINT " . $endpoint);
+                    throw new RestAuthenticationRequiredException();
+                }
+            }
+            
+            
             // Because php://input can only be read once for PUT requests we rely on a shared getter
             $input = Request::body();
             
