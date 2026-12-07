@@ -43,7 +43,7 @@ class Version
     /**
      * Code version
      */
-    const CODE_VERSION = '3.15';
+    const CODE_VERSION = '3.16';
     
     /**
      * Version file path
