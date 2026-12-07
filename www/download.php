@@ -370,7 +370,7 @@ function downloadSingleFile($transfer, $recipient, $file_id, $recently_downloade
             $end = $range['end'];
         }
         
-        for (; $offset < $end; $offset += $chunk_size) {
+        for (; $offset < $end; ) {
             $remaining = $end - $offset + 1;
             $length = min($chunk_size, $remaining);
             
@@ -385,9 +385,21 @@ function downloadSingleFile($transfer, $recipient, $file_id, $recently_downloade
             }
 
             if( $do_not_use_stream ) {
-                echo $file->readChunk($offset, $length);
+                $data = $file->readChunk($offset, $length);
+                if ($data === null || $data === '')
+                    break;
+                echo $data;
+                $offset += strlen($data);
             } else {
-                echo stream_get_contents($stream, $length, $offset);
+                $data = stream_get_contents($stream, $length, $offset);
+                if ($data === false) {
+                    Logger::error('Download of file ' . $file->id . ' failed while reading at offset ' . $offset);
+                    throw new StorageFilesystemCannotReadException('download read failed at offset ' . $offset);
+                }
+                if ($data === '')
+                    break;
+                echo $data;
+                $offset += strlen($data);
             }
             
             // TODO Log download progress ?

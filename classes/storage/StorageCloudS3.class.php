@@ -86,14 +86,44 @@ class StorageCloudS3 extends StorageFilesystem
         return false;
     }
     
-    public static function getObjectName( File $file, $offset )
+    /**
+     * The grid the object names are built on. Uploads have always named the
+     * objects after the plaintext chunk grid, so this stays chunk_size even
+     * for encrypted transfers. Existing buckets depend on it.
+     */
+    private static function getNameGrid(File $file)
     {
-        $chunk_size = Config::get('upload_chunk_size');
-        $chunk_size = $file->transfer->chunk_size;
-        $crypted_chunk_size = $file->transfer->crypted_chunk_size;
-        
-        $offset = $offset - ($offset % $chunk_size);
-        $object_name = str_pad($offset, 24, '0', STR_PAD_LEFT);
+        $grid = (int) $file->transfer->chunk_size;
+        if (!$grid) {
+            $grid = (int) Config::get('upload_chunk_size');
+        }
+        return $grid;
+    }
+
+    /**
+     * Number of bytes one object holds. Encrypted transfers store ciphertext,
+     * so an object holds crypted_chunk_size bytes and the next one starts at
+     * the next multiple of that size.
+     */
+    private static function getByteGrid(File $file)
+    {
+        if (!empty($file->transfer->options['encryption'])) {
+            return (int) $file->transfer->crypted_chunk_size;
+        }
+        return self::getNameGrid($file);
+    }
+
+    public static function getObjectName(File $file, $offset)
+    {
+        $offset = (int) $offset;
+
+        // The offset is a position in the stored byte stream. Which object
+        // holds it follows from the byte grid, while the name of that object
+        // follows the plaintext chunk grid.
+        $index = intdiv($offset, self::getByteGrid($file));
+        $name = $index * self::getNameGrid($file);
+
+        $object_name = str_pad($name, 24, '0', STR_PAD_LEFT);
 
         if( self::usingCustomBucketName( $file ) ) {
             return $file->uid . '/' . $object_name;
@@ -130,21 +160,17 @@ class StorageCloudS3 extends StorageFilesystem
      */
     public static function readChunk(File $file, $offset, $length)
     {
-        if(Config::isTrue('allow_unaligned_readchunk_range_requests')) {
-            // Unencrypted files: honour the intra-object offset and requested length.
-            // Objects are stored at chunk_size-aligned offsets (see getObjectName), so an
-            // unaligned read (HTTP Range from media players, resumed downloads) must skip
-            // into the object and may span two objects.
-            if (empty($file->transfer->options['encryption']) && !is_null($offset) && !is_null($length)) {
+        $grid = self::getByteGrid($file);
+        $offset = (int) $offset;
+
+        // A read starting inside an object, a resumed download for example, is
+        // served with a range request on that object. Objects hold a whole
+        // grid of bytes, see getObjectName() and getByteGrid().
+        if ($offset % $grid) {
+            if (!empty($file->transfer->options['encryption'])
+                || Config::isTrue('allow_unaligned_readchunk_range_requests')) {
                 return self::readRange($file, $offset, $length);
             }
-        }
-
-        $chunk_size = $file->transfer->chunk_size;
-        $crypted_chunk_size = $file->transfer->crypted_chunk_size;
-        
-        if ($file->transfer->options['encryption']) {
-            $offset = $offset / $chunk_size * $crypted_chunk_size;
         }
 
         $bucket_name = self::getBucketName( $file );
@@ -161,6 +187,9 @@ class StorageCloudS3 extends StorageFilesystem
             $data = $result['Body'];
             if ($data === false) {
                 return null;
+            }
+            if ($length) {
+                $data = substr((string) $data, 0, (int) $length);
             }
             return $data;
         } catch (Exception $e) {
@@ -190,15 +219,26 @@ class StorageCloudS3 extends StorageFilesystem
      */
     private static function readRange(File $file, $offset, $length)
     {
-        $chunk_size  = $file->transfer->chunk_size;
+        $grid = self::getByteGrid($file);
         $bucket_name = self::getBucketName($file);
+
+        $total = (int) $file->size;
+        if (!empty($file->transfer->options['encryption']) && $file->encrypted_size) {
+            $total = (int) $file->encrypted_size;
+        }
+
+        $offset = (int) $offset;
+        if (!$length) {
+            $length = $grid;
+        }
+
         $data = '';
 
         try {
             $client = self::getClient();
-            while ($length > 0 && $offset < $file->size) {
-                $skip = $offset % $chunk_size;
-                $take = min($length, $chunk_size - $skip, $file->size - $offset);
+            while ($length > 0 && $offset < $total) {
+                $skip = $offset % $grid;
+                $take = min($length, $grid - $skip, $total - $offset);
 
                 $result = $client->getObject(array(
                     'Bucket' => $bucket_name,
