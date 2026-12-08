@@ -122,6 +122,21 @@ foreach(Transfer::allExpired() as $transfer) {
     }
 }
 
+// Compute and store file digests that are still missing. This reads the
+// stored bytes back, so it is bounded per run and runs after the upload
+// finished rather than during it.
+if( Config::get('file_hash_algorithm') != 'none' ) {
+    if( $verbose ) echo "cron.php computing file digests...\n";
+    foreach(File::findFilesWithoutHash((int)Config::get('file_hash_cron_limit')) as $file) {
+        try {
+            Logger::info('computing digest for '.$file);
+            $file->computeHash();
+        } catch (Exception $e) {
+            Logger::warn('computing digest for '.$file.' failed: '.$e->getMessage());
+        }
+    }
+}
+
 // Delete failed transfers
 if( $verbose ) echo "cron.php delete failed transfers...\n";
 foreach(Transfer::allFailed() as $transfer) {
