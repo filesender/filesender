@@ -70,6 +70,8 @@ class RestEndpointTransfer extends RestEndpoint
             'message' => $transfer->message,
             'created' => RestUtilities::formatDate($transfer->created),
             'expires' => RestUtilities::formatDate($transfer->expires),
+            'download_limit' => (int)$transfer->download_limit,
+            'download_count' => (int)$transfer->download_count,
             'expiry_date_extension' => $transfer->expiry_date_extension,
             'options' => $options,
             'salt' => $transfer->salt,
@@ -878,6 +880,25 @@ class RestEndpointTransfer extends RestEndpoint
             $transfer = Transfer::create($expires, $guest ? $guest->email : $data->from);
 
             $transfer->guest_transfer_shown_to_user_who_invited_guest = $guest_transfer_shown_to_user_who_invited_guest;
+
+            // A transfer can expire after a number of downloads as well as
+            // after a date. The site may cap what a user is allowed to ask for.
+            $max_downloads = (int)Config::get('max_transfer_downloads');
+            $download_limit = isset($data->download_limit)
+                ? (int)$data->download_limit
+                : (int)Config::get('default_transfer_downloads');
+
+            if ($download_limit < 0) {
+                $download_limit = 0;
+            }
+
+            // A site wide cap wins over what a single user asked for, and
+            // zero (no limit) is above any cap.
+            if ($max_downloads > 0 && ($download_limit === 0 || $download_limit > $max_downloads)) {
+                $download_limit = $max_downloads;
+            }
+
+            $transfer->download_limit = $download_limit;
             
             // Set additional data
             if (Config::get('transfer_recipients_lang_selector_enabled') && $data->lang) {

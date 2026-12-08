@@ -569,6 +569,15 @@ try {
 
                 echo "checking with schemaversion $schemaVersion \n";
 
+                // migrate to 2.59: download limit on transfers
+                if( $schemaVersion == DatabaseSchemaVersions::VERSION_259 )
+                {
+                    echo "Migrating database schema to version 2.59\n";
+                    $class = 'Transfer';
+                    updateTable( call_user_func($class.'::getDBTable'),
+                                 call_user_func($class.'::getDataMap'));
+                }
+
                 // migtrating from the schema in [2.2,...,2.57] inclusive
                 if( $schemaVersion == DatabaseSchemaVersions::VERSION_22 )
                 {
