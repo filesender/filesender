@@ -29,3 +29,28 @@
  * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+
+/**
+ * Command line scripts run without a request, but library code builds URLs
+ * back to the site from the request environment. SimpleSAMLphp in particular
+ * reads REQUEST_URI and HTTP_HOST and warns about a missing REQUEST_URI when
+ * cron sends a mail. Fill both from the configured site so generated links
+ * point at the installation instead of localhost.
+ */
+$site_url = (string)Config::get('site_url');
+$site_hostname = (string)Config::get('site_hostname');
+$site_host = $site_hostname ?: parse_url($site_url, PHP_URL_HOST);
+
+if ($site_host && !array_key_exists('HTTP_HOST', $_SERVER)) {
+    $_SERVER['HTTP_HOST'] = $site_host;
+    $_SERVER['SERVER_NAME'] = $site_host;
+}
+
+if (!array_key_exists('REQUEST_URI', $_SERVER)) {
+    $site_path = parse_url($site_url, PHP_URL_PATH);
+    $_SERVER['REQUEST_URI'] = ($site_path ? rtrim($site_path, '/') : '') . '/';
+}
+
+if (!array_key_exists('HTTPS', $_SERVER) && parse_url($site_url, PHP_URL_SCHEME) === 'https') {
+    $_SERVER['HTTPS'] = 'on';
+}
