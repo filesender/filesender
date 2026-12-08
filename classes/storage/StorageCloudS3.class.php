@@ -115,15 +115,12 @@ class StorageCloudS3 extends StorageFilesystem
 
     public static function getObjectName(File $file, $offset)
     {
+        $grid = self::getNameGrid($file);
+
         $offset = (int) $offset;
+        $offset -= ($offset % $grid);
 
-        // The offset is a position in the stored byte stream. Which object
-        // holds it follows from the byte grid, while the name of that object
-        // follows the plaintext chunk grid.
-        $index = intdiv($offset, self::getByteGrid($file));
-        $name = $index * self::getNameGrid($file);
-
-        $object_name = str_pad($name, 24, '0', STR_PAD_LEFT);
+        $object_name = str_pad($offset, 24, '0', STR_PAD_LEFT);
 
         if( self::usingCustomBucketName( $file ) ) {
             return $file->uid . '/' . $object_name;
@@ -160,13 +157,17 @@ class StorageCloudS3 extends StorageFilesystem
      */
     public static function readChunk(File $file, $offset, $length)
     {
-        $grid = self::getByteGrid($file);
         $offset = (int) $offset;
 
-        // A read starting inside an object, a resumed download for example, is
-        // served with a range request on that object. Objects hold a whole
-        // grid of bytes, see getObjectName() and getByteGrid().
-        if ($offset % $grid) {
+        // Two ways offsets arrive here. The archive download protocol asks for
+        // chunkid * chunk_size and expects the whole ciphertext of that chunk,
+        // so an offset on the plaintext chunk grid names its object directly.
+        // Anything else is a position in the stored byte stream, for example a
+        // resumed download that stopped in the middle of a chunk, and is served
+        // as a range request on the object that holds those bytes.
+        $onChunkGrid = (($offset % self::getNameGrid($file)) === 0);
+
+        if (!$onChunkGrid) {
             if (!empty($file->transfer->options['encryption'])
                 || Config::isTrue('allow_unaligned_readchunk_range_requests')) {
                 return self::readRange($file, $offset, $length);
@@ -240,9 +241,10 @@ class StorageCloudS3 extends StorageFilesystem
                 $skip = $offset % $grid;
                 $take = min($length, $grid - $skip, $total - $offset);
 
+                $index = intdiv($offset, $grid);
                 $result = $client->getObject(array(
                     'Bucket' => $bucket_name,
-                    'Key'    => self::getObjectName($file, $offset),
+                    'Key'    => self::getObjectName($file, $index * self::getNameGrid($file)),
                     'Range'  => 'bytes=' . $skip . '-' . ($skip + $take - 1),
                 ));
 
