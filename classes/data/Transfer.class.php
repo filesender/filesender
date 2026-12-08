@@ -347,8 +347,8 @@ class Transfer extends DBObject
     const EXPIRED = "expires < :datetime ORDER BY expires ASC";
     const FAILED = "last_chunk_time < :date AND (status = 'created' OR status = 'started' OR status = 'uploading') ORDER BY expires ASC";
     const AUDITLOG_EXPIRED = "expires < :datetime ORDER BY expires ASC";
-    const FROM_USER = "userid = :userid AND status='available' ORDER BY created DESC";
-    const FROM_USER_CLOSED = "userid = :userid AND status='closed' ORDER BY created DESC";
+    const FROM_USER = "userid = :userid AND status='available' and ( guest_id is null or guest_transfer_shown_to_user_who_invited_guest ) ORDER BY created DESC";
+    const FROM_USER_CLOSED = "userid = :userid AND status='closed' and ( guest_id is null or guest_transfer_shown_to_user_who_invited_guest ) ORDER BY created DESC";
     const FROM_GUEST = "guest_id = :guest_id AND status='available' ORDER BY created DESC";
     const COUNT_UPLOADED_FROM_GUEST = "guest_id = :guest_id AND status!='created' ";
     const UPLOADING_NO_ORDER = "status = 'uploading' ";
@@ -647,6 +647,14 @@ class Transfer extends DBObject
             // If guest keep guest's owner identity
             $transfer->guest = AuthGuest::getGuest();
             $user_email = $transfer->guest->email;
+
+            // The transfer belongs to the guest. Whether the person who issued
+            // the invitation also sees it in their own list is an invitation
+            // option, not something to assume.
+            $transfer->guest_transfer_shown_to_user_who_invited_guest =
+                (bool)$transfer->guest->getOption(
+                    GuestOptions::GUEST_TRANSFER_SHOWN_TO_USER_WHO_INVITED_GUEST
+                );
         } elseif (!Auth::isRemote()) {
             // Check that sender address is in the user's addresses unless remote
             if (!in_array($user_email, Auth::user()->email_addresses)) {

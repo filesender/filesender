@@ -48,4 +48,5 @@ class GuestOptions extends Enum
     const GUEST_UPLOAD_DEFAULT_EXPIRE_IS_GUEST_EXPIRE = 'guest_upload_default_expire_is_guest_expire';
     const GUEST_UPLOAD_EXPIRE_READ_ONLY = 'guest_upload_expire_read_only';
     const OPENPGP_ENCRYPT_PASSPHRASE_TO_EMAIL = 'openpgp_encrypt_passphrase_to_email';
+    const GUEST_TRANSFER_SHOWN_TO_USER_WHO_INVITED_GUEST = 'guest_transfer_shown_to_user_who_invited_guest';
 }

@@ -388,6 +388,7 @@ $lang['guest_too_many_recipients'] = 'Maximum number of recipients exceeded';
 $lang['guest_transfer_options'] = 'Created transfers options';
 $lang['guest_transfer_settings'] = 'Settings for the transfer the guest creates';
 $lang['guest_transfers'] = 'Guest transfers';
+$lang['guest_transfer_shown_to_user_who_invited_guest'] = 'Show uploads made with this invitation in my transfers';
 $lang['guest_upload_default_expire_is_guest_expire'] = 'Guest uploads expire at or before when the guest invitation expires';
 $lang['guest_upload_expire_read_only'] = 'Guest can not change the expire time for uploads';
 $lang['guest_vouchers_sent'] = 'Guest vouchers sent';

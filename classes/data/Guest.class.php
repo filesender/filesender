@@ -863,6 +863,9 @@ class Guest extends DBObject
         if ($property == 'guest_upload_default_expire_is_guest_expire') {
             return $this->getOption(GuestOptions::GUEST_UPLOAD_DEFAULT_EXPIRE_IS_GUEST_EXPIRE);
         }
+        if ($property == 'guest_transfer_shown_to_user_who_invited_guest') {
+            return $this->getOption(GuestOptions::GUEST_TRANSFER_SHOWN_TO_USER_WHO_INVITED_GUEST);
+        }
         if ($property == 'guest_upload_expire_read_only') {
             return $this->getOption(GuestOptions::GUEST_UPLOAD_EXPIRE_READ_ONLY);
         }
