@@ -407,6 +407,7 @@ window.filesender.client = {
 
         return this.post(transfer.authenticatedEndpoint('/transfer'), {
             from: transfer.from,
+            download_limit: transfer.download_limit,
             encryption: transfer.encryption,
             encryption_key_version: transfer.encryption_key_version,
             encryption_password_encoding: transfer.encryption_password_encoding,
