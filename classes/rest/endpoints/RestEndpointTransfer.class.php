@@ -853,12 +853,18 @@ class RestEndpointTransfer extends RestEndpoint
             }
 
             // See if the user who invited this guest should be able to see
-            // this particular transfer from the guest.
+            // this particular transfer from the guest. The invitation carries
+            // the answer, the site wide setting can only restrict it further.
             $guest_transfer_shown_to_user_who_invited_guest = true;
             if (Auth::isGuest()) {
 
+                $guest_transfer_shown_to_user_who_invited_guest = (bool)$guest->getOption(
+                    GuestOptions::GUEST_TRANSFER_SHOWN_TO_USER_WHO_INVITED_GUEST
+                );
+
                 $user_can_only_view_guest_transfers_shared_with_them = Config::get('user_can_only_view_guest_transfers_shared_with_them');
-                if( $user_can_only_view_guest_transfers_shared_with_them ) {
+                if( $guest_transfer_shown_to_user_who_invited_guest
+                    && $user_can_only_view_guest_transfers_shared_with_them ) {
                     if( !$guest->getOption(GuestOptions::CAN_ONLY_SEND_TO_ME)) {
                         $user_who_invited_guest_in_recipients = false;
                         foreach ($data->recipients as $email) {
