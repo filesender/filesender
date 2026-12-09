@@ -182,6 +182,7 @@ $vfregex = str_replace('\\', '\\\\', $vfregex);
 /**/            , download_chunk_progress: "<?php echo Lang::tr('download_chunk_progress')->out(); ?>"
                 , file_not_found:          "<?php echo Lang::tr('file_not_found')->out(); ?>"
                 , session_expired_warning: "<?php echo Lang::tr('session_expired_warning')->out(); ?>"
+                , copy: "<?php echo Lang::tr('copy')->out(); ?>"
 	},
     
     clientlogs: {
@@ -226,6 +227,8 @@ $vfregex = str_replace('\\', '\\\\', $vfregex);
     openpgp_enabled: <?php echo value_to_TF(Config::get('openpgp_enabled')) ?>,
 
     client_calculate_sha256: <?php echo value_to_TF(Config::get('client_calculate_sha256'))  ?>,
+
+    guest_can_be_made_to_link: <?php echo value_to_TF(Config::get('guest_can_be_made_to_link'))  ?>,
 
 };
 

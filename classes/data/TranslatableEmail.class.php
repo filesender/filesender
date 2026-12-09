@@ -437,6 +437,15 @@ class TranslatableEmail extends DBObject
      */
     public static function quickSend($translation_id, DBObject $to)
     {
+        switch (get_class($to)) {
+            case 'Guest': // Guest is a context by itself
+                if($to->get_a_link) {
+                    // guest is to a link so we have nowhere to send this to
+                    return;
+                }
+                break;
+        }
+
         $mail = call_user_func_array(get_called_class().'::prepare', func_get_args());
         
         $mail->setDebugTemplate($translation_id);
