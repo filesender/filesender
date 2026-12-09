@@ -403,12 +403,63 @@ class StorageCloudS3 extends StorageFilesystem
     /**
      * Handles file completion checks
      *
+     * Verifies that every expected chunk object actually exists in the bucket
+     * before the file is marked complete. Without this check a client that
+     * aborts a chunk PUT and then reports completion leaves a DB-complete
+     * file whose downloads all fail with S3 NoSuchKey - permanently damaged
+     * data discovered days later (transfer 3304 / file 81124, 2026-11-30:
+     * one aborted chunk PUT, file completion accepted, object missing).
+     *
      * @param File $file
+     *
+     * @throws StorageFilesystemCannotReadException when chunk objects are missing
      */
     public static function completeFile(File $file)
     {
         self::setup();
-        $file_path = self::buildPath($file).$file->uid;
+
+        $encrypted = $file->transfer->options['encryption'];
+        $total = $encrypted ? $file->encrypted_size : $file->size;
+        if (!$total) return; // zero-byte files have no chunk objects
+
+        // Encrypted objects are stored under the clear-offset name of the
+        // chunk they hold (multiples of the clear chunk size), and there are
+        // ceil(encrypted_size / crypted_chunk_size) of them.
+        $count_chunk_size = $encrypted ? $file->transfer->crypted_chunk_size : $file->transfer->chunk_size;
+        $chunks = (int)ceil($total / $count_chunk_size);
+
+        $expected = array();
+        for ($i = 0; $i < $chunks; $i++) {
+            $expected[] = self::getObjectName($file, $i * $file->transfer->chunk_size);
+        }
+
+        $bucket_name = self::getBucketName($file);
+        $prefix = self::usingCustomBucketName($file) ? ($file->uid . '/') : '';
+
+        try {
+            $client = self::getClient();
+
+            $stored = array();
+            $iterator = $client->getIterator('ListObjectsV2', array(
+                'Bucket' => $bucket_name,
+                'Prefix' => $prefix,
+            ));
+            foreach ($iterator as $object) {
+                $stored[] = $object['Key'];
+            }
+        } catch (Exception $e) {
+            $msg = 'S3: completeFile() Can not list bucket ' . $bucket_name . ' for file ' . $file->id;
+            Logger::info($msg . " BaseException: " . $e->getMessage());
+            throw new StorageFilesystemCannotReadException($msg);
+        }
+
+        $missing = array_values(array_diff($expected, $stored));
+        if ($missing) {
+            $msg = 'S3: completeFile() verification failed for file ' . $file->id . ': ' .
+                   count($missing) . ' of ' . count($expected) . ' chunk objects missing (first missing: ' . $missing[0] . ')';
+            Logger::error($msg);
+            throw new StorageFilesystemCannotReadException($msg);
+        }
     }
 
     /**
