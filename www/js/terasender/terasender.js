@@ -276,25 +276,34 @@ window.filesender.terasender = {
         
         this.jobAllocationLocked = true;
         
-        var worker = this.workers[worker_id];
-        
-        // Get job from pool
-        var job = this.allocateJob(worker);
-        
-        if(job) {
-            this.log('Found job file:' + (job.file ? job.file.id : worker.file_id) + '[' + job.chunk.start + '...' + job.chunk.end + ']');
-            workerinterface.status = 'uploading';
-            this.sendCommand(workerinterface, 'executeJob', job);
-        }else{
-            this.log('No jobs remaining, terminating');
+        try {
+            var worker = this.workers[worker_id];
             
-            workerinterface.status = 'done';
-            workerinterface.terminate(); //sending done seems to crash FF v52+ on windows and FF on mac?
+            // Get job from pool
+            var job = this.allocateJob(worker);
+            
+            if(job) {
+                this.log('Found job file:' + (job.file ? job.file.id : worker.file_id) + '[' + job.chunk.start + '...' + job.chunk.end + ']');
+                workerinterface.status = 'uploading';
+                workerinterface.job = job;
+                workerinterface.job_dispatched_at = (new Date()).getTime();
+                workerinterface.last_progress_at = workerinterface.job_dispatched_at;
+                this.sendCommand(workerinterface, 'executeJob', job);
+            }else{
+                this.log('No jobs remaining, terminating');
+                
+                workerinterface.status = 'done';
+                workerinterface.terminate(); //sending done seems to crash FF v52+ on windows and FF on mac?
+            }
+            
+            return job;
+        } finally {
+            // allocateJob() can throw (endpoint setup, crypto metadata, ...).
+            // If the lock stayed true every worker would be told 'come back
+            // later' forever while chunks are still waiting, and the upload
+            // would stall with an incomplete file (issue #2893).
+            this.jobAllocationLocked = false;
         }
-        
-        this.jobAllocationLocked = false;
-        
-        return job;
     },
     
     /**
@@ -608,6 +617,7 @@ window.filesender.terasender = {
         switch(command) {
             case 'jobProgress' :
                 this.log('Worker job progressed', 'worker:' + worker_id);
+                workerinterface.last_progress_at = (new Date()).getTime();
                 this.transfer.recordUploadProgressInWatchdog('worker:' + worker_id,data.fine_progress);
                 this.evalProgress(worker_id, data);
                 window.filesender.pbkdf2dialog.ensure_onPBKDF2AllEnded();
@@ -615,6 +625,7 @@ window.filesender.terasender = {
                 
             case 'jobExecuted' :
                 this.log('Worker executed job', 'worker:' + worker_id);
+                workerinterface.last_progress_at = (new Date()).getTime();
                 this.transfer.recordUploadedInWatchdog('worker:' + worker_id);
                 this.evalProgress(worker_id, data, 1);
                 // No break here as we give new job asap
@@ -707,6 +718,68 @@ window.filesender.terasender = {
     },
     
     /**
+     * Watch for workers that stopped reporting progress while holding a chunk
+     * job (hung XHR, killed or suspended worker). Without this a stalled
+     * in-flight chunk is never timed out or reallocated: the worker never
+     * comes back, the other workers keep asking for jobs, and the transfer
+     * dies silently with an incomplete file (issue #2893).
+     *
+     * A worker that has not reported any progress for
+     * terasender_worker_progress_timeout ms is terminated, the chunk it held
+     * is put back into the pool behind the chunks the still-active workers
+     * are uploading (the server ignores late duplicates), and a fresh worker
+     * takes the freed place in the pool.
+     */
+    startStalledChunkWatchdog: function() {
+        if( this.isReceiver()) return; // sender-side uploads only
+        
+        this.stopStalledChunkWatchdog();
+        
+        var t = this;
+        var timeout = 1 * filesender.config.terasender_worker_progress_timeout;
+        if(!timeout || timeout < 30000) timeout = 300000; // 5 minutes
+        
+        this.stalled_chunk_watchdog_id = window.setInterval(function() {
+            if(t.status != 'running') return;
+            
+            var now = (new Date()).getTime();
+            
+            for(var i = t.workers.length - 1; i >= 0; i--) {
+                var worker = t.workers[i];
+                
+                if(worker.status != 'uploading') continue;
+                if(worker.last_progress_at && (now - worker.last_progress_at) < timeout) continue;
+                
+                t.log('Worker ' + worker.id + ' held chunk ' +
+                      (worker.job && worker.job.chunk ? worker.job.chunk.start + '...' + worker.job.chunk.end + ' of file ' + worker.job.file.id : '') +
+                      ' without progress for ' + Math.round((now - (worker.last_progress_at || worker.job_dispatched_at)) / 1000) +
+                      's, re-allocating it');
+                
+                var job = worker.job;
+                
+                t.workers.splice(i, 1);
+                worker.terminate();
+                
+                if(job && job.file && job.file.id) {
+                    // Reset the file offset so the held chunk is handed out
+                    // again (mirrors the jobFailed recovery path, but without
+                    // stopping the whole transfer).
+                    t.setMinUploadedOffsetFromActiveWorkers(job);
+                }
+                
+                t.createWorker();
+            }
+        }, 30000);
+    },
+    
+    stopStalledChunkWatchdog: function() {
+        if( this.stalled_chunk_watchdog_id ) {
+            window.clearInterval( this.stalled_chunk_watchdog_id );
+            this.stalled_chunk_watchdog_id = null;
+        }
+    },
+    
+    /**
      * Create a new worker
      */
     createWorker: function() {
@@ -718,6 +791,9 @@ window.filesender.terasender = {
         workerinterface.offset = 0;
         workerinterface.fine_progress = 0;
         workerinterface.status = 'running';
+        workerinterface.job = null;
+        workerinterface.job_dispatched_at = 0;
+        workerinterface.last_progress_at = 0;
         
         var terasender = this;
         workerinterface.onmessage = function(e) {
@@ -819,6 +895,8 @@ window.filesender.terasender = {
         for(i=0; i<wcnt; i++)
             this.createWorker();
         
+        this.startStalledChunkWatchdog();
+        
         return true;
     },
 
@@ -860,6 +938,8 @@ window.filesender.terasender = {
         var ts = this;
         this.status = 'running';
         
+        this.startStalledChunkWatchdog();
+        
     },
     
     /**
@@ -867,6 +947,8 @@ window.filesender.terasender = {
      */
     stop: function() {
         this.log('Stopping workers');
+        
+        this.stopStalledChunkWatchdog();
         
         for(var i=0; i<this.workers.length; i++) {
             this.workers[i].terminate();
