@@ -122,9 +122,13 @@ if (!$healthy) {
     header('HTTP/1.0 503 Service Unavailable');
 }
 
+// The identity fields use the same sources as RestEndpointInfo, so a client
+// that already reads the info endpoint sees the same names and values here.
 $payload = array(
     'status' => $healthy ? 'ok' : 'unavailable',
     'version' => $version,
+    'name' => Config::get('site_name'),
+    'url' => Config::get('site_url'),
     'database' => $database,
     'time' => gmdate('c'),
 );
