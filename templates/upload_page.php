@@ -937,13 +937,13 @@ EOF;
                                 <div class="row">
                                     <div class="col-12">
                                         <div class="fs-collapse">
-                                            <button type="button" class="fs-button fs-collapse__open">
+                                            <button type="button" class="fs-button fs-collapse__open" aria-expanded="false">
                                                 <i class="fa fa-chevron-down"></i>
                                                 <span>
                                                     {tr:show_advanced_settings}
                                                 </span>
                                             </button>
-                                            <button type="button" class="fs-button fs-collapse__close">
+                                            <button type="button" class="fs-button fs-collapse__close" aria-expanded="true">
                                                 <i class="fa fa-chevron-up"></i>
                                                 <span>
                                                     {tr:hide_advanced_settings}
