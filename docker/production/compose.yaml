@@ -53,6 +53,13 @@ services:
       - /bin/sh
       - -c
       - 'while true; do php -q /opt/filesender/scripts/task/cron.php; sleep ${CRON_INTERVAL:-300}; done'
+    healthcheck:
+      # The image check asks the web server for an answer, and this service does
+      # not run one, so it would report unhealthy forever and hold up `compose
+      # up --wait`. The loop is its own supervisor: cron.php exits, the loop
+      # runs it again, and a container that cannot start at all is restarted by
+      # compose. Cron progress belongs in the logs, not in a health status.
+      disable: true
 
   db:
     image: mariadb:11.4
