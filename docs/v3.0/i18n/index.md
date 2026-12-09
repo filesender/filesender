@@ -41,6 +41,8 @@ Any `lang.php` file under `config/language/some_lang` doesn't need to contain al
 
 One can select available languages and their names by creating a `config/language/locale.php` file (same structure as `language/locale.php`).
 
+The two an installation most often wants to change are `aupterms`, the text shown next to the acceptable use checkbox, and `announce`, the message on the home page. Both are files rather than entries in `lang.php`: copy `language/en_AU/aupterms.html.php` or `announce.html.php` into `config/language/<code>/` and edit it there.
+
 ## Translation process
 
 When a translation is requested (UI display, email sending) the translated version is taken from the dictionary.
