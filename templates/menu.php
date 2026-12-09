@@ -15,7 +15,7 @@ if(Config::get('lang_selector_enabled') && (count(Lang::getAvailableLanguages())
 <!-- New UI header - BEGIN -->
 <header>
     <nav>
-        <a class="fs-link fs-link--no-hover" href="<?php echo GUI::path() ?>">
+        <a class="fs-link fs-link--no-hover" href="<?php echo GUI::path() ?>" aria-label="<?php echo Template::Q(Config::get('site_name')) ?>">
             <?php GUI::includeLogo() ?>
         </a>
         <ul>

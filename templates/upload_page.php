@@ -840,7 +840,7 @@ EOF;
                                                     <div class="row align-items-center">
                                                         <div class="col-5">
                                                             <div class="fs-input-group ">
-                                                                <input type="text" id="encryption_password" name="encryption_password" placeholder="{tr:enter_your_password}">
+                                                                <input type="text" id="encryption_password" name="encryption_password" aria-label="{tr:enter_your_password}" placeholder="{tr:enter_your_password}">
                                                             </div>
                                                         </div>
                                                         <div class="col-md-auto password-gen-button">

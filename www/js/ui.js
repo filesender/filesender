@@ -1058,6 +1058,14 @@ $(function() {
         $(".download_decryption_disabled").show();
     }
 
+    // The back links are anchors without an href, so they are reachable with
+    // the keyboard only if they say so and react to Enter and Space.
+    $('#fs-back-link').on('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            $(this).trigger('click');
+        }
+    });
     $('#fs-back-link').on('click', () => {
         history.back();
     })
