@@ -441,6 +441,31 @@ class Lang
      *
      * @return string
      */
+    /**
+     * Site specific acceptable use terms for the upload page.
+     *
+     * Returns null when the installation does not define any, in which case
+     * the translated aupterms text is used.
+     *
+     * @return string|null
+     */
+    public static function siteAupTerms()
+    {
+        $aup = Config::get('site_aup');
+
+        if (!is_array($aup) || !count($aup)) {
+            return null;
+        }
+
+        foreach (array(self::getCode(), self::getBaseCode(), 'en', 'en_AU') as $code) {
+            if (isset($aup[$code])) {
+                return $aup[$code];
+            }
+        }
+
+        return null;
+    }
+
     public static function getBaseCode()
     {
         // Config default language

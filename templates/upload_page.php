@@ -1041,7 +1041,10 @@ EOF;
                                                 </div>
 
                                                 <div class="terms">
-                                                    {tr:aupterms}
+                                                    <?php
+                                                    $site_aup = Lang::siteAupTerms();
+                                                    echo $site_aup !== null ? $site_aup : Lang::tr('aupterms');
+                                                    ?>
                                                 </div>
                                             </div>
                                         </div>

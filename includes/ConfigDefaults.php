@@ -78,6 +78,10 @@ $default = array(
 
     'cli_client_from_github' => true,
 
+    // Site specific acceptable use terms, keyed by language code. When set the
+    // value replaces the translated aupterms text on the upload page, so an
+    // installation can word its own terms without editing the language files.
+    'site_aup' => array(),
     'aup_default' => false,
     'aup_enabled' => false,
     'api_secret_aup_enabled' => false,

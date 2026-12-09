@@ -178,6 +178,7 @@ Specific debugging options inclide allow_pages_log_invalid_page
 ## Transfers
 
 * [aup_default](#aup_default)
+* [site_aup](#site_aup)
 * [aup_enabled](#aup_enabled)
 * [api_secret_aup_enabled](#api_secret_aup_enabled)
 * [ban_extension](#ban_extension)
@@ -1864,6 +1865,15 @@ Inside of files_downloaded.mail.php for example
 * __available:__ since version 1.0
 * __1.x name:__ AuP
 * __comment:__
+
+### site_aup
+
+* __description:__ Site specific acceptable use terms, shown on the upload page instead of the translated `aupterms` text when `aup_enabled` is on. An array keyed by language code.
+* __mandatory:__ no
+* __type:__ array
+* __default:__ empty
+* __available:__ since version 3.17
+* __comment:__ Example: `$config['site_aup'] = array('en' => '<p>Your terms</p>', 'de' => '<p>Ihre Bedingungen</p>');`. HTML is allowed. The value is looked up by the language in use, then the site default language, then `en`, then `en_AU`; when no entry matches, the translation of `aupterms` is used. This is the supported way to give an installation its own terms without editing language files, which belong to the translation workflow.
 
 ### aup_default
 
