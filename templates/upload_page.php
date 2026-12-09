@@ -473,9 +473,9 @@ EOF;
                 <div class="row">
                     <div class="col-12">
                         <div class="fs-transfer__list">
-                            <h6>
+                            <h2>
                                 {tr:selected_files}
-                            </h6>
+                            </h2>
                             <div class="fs-transfer__files">
                                 <table class="fs-table">
                                     <thead hidden="true">
@@ -574,9 +574,9 @@ EOF;
                 <div class="row">
                     <div class="col-12 col-sm-12 col-md-12 col-lg-6">
                         <div class="fs-transfer__list fs-transfer__list--full">
-                            <h6>
+                            <h2>
                                 {tr:selected_files}
-                            </h6>
+                            </h2>
                             <div class="fs-transfer__files">
                                 <table></table>
                             </div>
@@ -587,7 +587,7 @@ EOF;
                             <div class="fs-transfer__send-options">
                                 <div class="row">
                                     <div class="col-12">
-                                        <h5>
+                                        <h2>
                                             <?php if($show_get_a_link_or_email_choice_section_header) { ?>
                                                 {tr:choose_files}
                                             <?php
@@ -598,7 +598,7 @@ EOF;
                                                     echo "{tr:choose_files_forced_get_a_link}";
                                                 }
                                             } ?>
-                                        </h5>
+                                        </h2>
                                         <?php if($show_get_a_link_or_email_choice) { ?>
 
                                             <div class="fs-radio-group"
@@ -1082,9 +1082,9 @@ EOF;
                 <div class="row">
                     <div class="col-12 col-sm-12 col-md-12 col-lg-6">
                         <div class="fs-transfer__list fs-transfer__list--full">
-                            <h6>
+                            <h2>
                                 {tr:selected_files}
-                            </h6>
+                            </h2>
                             <div class="fs-transfer__files">
                                 <table class="fs-table"></table>
                             </div>
@@ -1092,9 +1092,9 @@ EOF;
                     </div>
                     <div class="col-12 col-sm-12 col-md-12 col-lg-6">
                         <div class="fs-transfer__upload-detail fs-transfer__upload-uploading">
-                            <h5>
+                            <h2>
 
-                            </h5>
+                            </h2>
                             <div class="fs-progress-bar">
                                 <strong class="fs-progress-bar__value">0%</strong>
                                 <span class="fs-progress-bar__progress">
@@ -1163,9 +1163,9 @@ EOF;
                 <div class="row">
                     <div class="col-12 col-sm-12 col-md-12 col-lg-6">
                         <div class="fs-transfer__list fs-transfer__list--full">
-                            <h6>
+                            <h2>
                                 {tr:selected_files}
-                            </h6>
+                            </h2>
                             <div class="fs-transfer__files">
                                 <table class="fs-table"></table>
                             </div>
@@ -1173,9 +1173,9 @@ EOF;
                     </div>
                     <div class="col-12 col-sm-12 col-md-12 col-lg-6">
                         <div class="fs-transfer__upload-detail fs-transfer__upload-finished">
-                            <h5>
+                            <h2>
                                 {tr:transfer_completed}
-                            </h5>
+                            </h2>
                             <div class="fs-transfer__forward-not-finished">
                                 <span></span>
                             </div>

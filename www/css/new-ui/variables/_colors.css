@@ -40,7 +40,11 @@
   --fs-warning-hover: #DFB41E;
   --fs-warning-active: #A3882D;
 
-  --fs-danger: #EA4D3C;
-  --fs-danger-hover: #EA4D3C;
-  --fs-danger-active: #F48D82;
+  /* Danger is used both as a background for white text and as text on white.
+     The old value gave 3.73:1 in both directions, below the 4.5:1 the
+     guidelines ask for normal text. These values keep the same hue and give
+     5.24:1, 6.08:1 and 7.00:1. */
+  --fs-danger: #C9342A;
+  --fs-danger-hover: #B82E22;
+  --fs-danger-active: #A8291F;
 }
