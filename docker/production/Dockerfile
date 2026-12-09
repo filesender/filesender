@@ -37,15 +37,16 @@ COPY php/filesender.ini /usr/local/etc/php/conf.d/zz-filesender.ini
 COPY supervisor/supervisord.conf /etc/supervisor/conf.d/filesender.conf
 COPY config/render-config.php /usr/local/bin/render-config.php
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY healthcheck.sh /usr/local/bin/healthcheck.sh
 
 RUN rm -f /etc/nginx/sites-enabled/default \
- && chmod +x /usr/local/bin/entrypoint.sh
+ && chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/healthcheck.sh
 
 WORKDIR /opt/filesender
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-    CMD curl -fsS -o /dev/null http://127.0.0.1:8080/ || exit 1
+    CMD ["healthcheck.sh"]
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["supervisord", "-n", "-c", "/etc/supervisor/supervisord.conf"]

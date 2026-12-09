@@ -26,7 +26,7 @@ services:
       - logs:/var/log
       - ./config-extra.php:/opt/filesender/config-extra.php:ro
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
+      test: ["CMD", "healthcheck.sh"]
       interval: 30s
       timeout: 5s
       retries: 3

@@ -10,6 +10,13 @@ It starts three services:
 - `cron`, the same image, running `scripts/task/cron.php` in a loop
 - `db`, MariaDB 11.4, no published port, healthchecked
 
+Both services are healthchecked. The application probe asks `/status.php`, which
+reports whether the database and the storage are actually usable, and falls back
+to the front page only when that endpoint is absent, which is the case on
+releases older than 3.17. A 503 from it is treated as a failure and not hidden
+by the fallback, so a container with a lost database turns unhealthy instead of
+staying green.
+
 Files and logs live in named volumes, the configuration is generated from the
 environment at container start, and nothing in the image is written by hand.
 
