@@ -130,3 +130,24 @@ a {
 .encrypted_metadata {
   display: none;
 }
+
+/* Skip link, visible only when it has keyboard focus. */
+.fs-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1100;
+  padding: var(--fs-spacing-2x) var(--fs-spacing-3x);
+  background: var(--fs-light);
+  color: var(--fs-text-color);
+  border: 2px solid var(--fs-accent);
+}
+
+.fs-skip-link:focus {
+  left: var(--fs-spacing-2x);
+  top: var(--fs-spacing-2x);
+}
+
+main:focus {
+  outline: none;
+}

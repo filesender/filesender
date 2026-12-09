@@ -1172,7 +1172,7 @@ EOF;
                         </div>
                     </div>
                     <div class="col-12 col-sm-12 col-md-12 col-lg-6">
-                        <div class="fs-transfer__upload-detail fs-transfer__upload-finished">
+                        <div class="fs-transfer__upload-detail fs-transfer__upload-finished" role="status">
                             <h2>
                                 {tr:transfer_completed}
                             </h2>
