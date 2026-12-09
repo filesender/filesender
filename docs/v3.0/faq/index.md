@@ -173,7 +173,15 @@ to include the below configuration directives.
 ```
 $config['auth_sp_saml_authentication_source'] ="example-sp";
 $config['auth_sp_saml_email_attribute'] = 'email';
+$config['auth_sp_saml_uid_attribute'] = 'edupersontargetedid';
 ```
+
+`auth_sp_saml_uid_attribute` is the stable identifier FileSender uses for the
+account, so it has to name an attribute the IdP really sends. Attribute names
+arrive in lower case from SimpleSAMLphp, which is why `eduPersonTargetedID` in
+the metadata is `edupersontargetedid` here. Without this key the login against
+SimpleSAMLphp succeeds and FileSender then fails, which is the report behind
+#2138.
 
 
 If you have tested things and want to provide access to more than a
