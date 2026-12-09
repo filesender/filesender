@@ -382,4 +382,33 @@ class Storage
         self::setup();
         return call_user_func(self::getStorageClass($file).'::buildPath', $file, $fullPath );
     }
+
+    /**
+     * Get the chunk number [0...] that contains $loc in $file
+     */
+    public static function getChunkNumber( $file, $loc )
+    {
+        $transfer = $file->transfer;
+        
+        $chunk_size = $file->chunk_size;
+        if ($transfer->is_encrypted) {
+            $chunk_size = $file->crypted_chunk_size;
+        }
+        
+        $loc -= ($loc % $chunk_size);
+        $loc = $loc / $chunk_size;
+
+        return $loc;
+    }
+
+    /**
+     * true if $offset and $end are in the same chunk in $file
+     * Note that it is assumed both offsets pertain to the same $file.
+     */
+    public static function sameChunk( $file, $offset, $end )
+    {
+        self::setup();
+        return self::getChunkNumber( $file, $offset ) == self::getChunkNumber( $file, $end );
+    }
+    
 }

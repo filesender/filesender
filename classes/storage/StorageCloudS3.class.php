@@ -144,9 +144,16 @@ class StorageCloudS3 extends StorageFilesystem
         $crypted_chunk_size = $file->transfer->crypted_chunk_size;
         
         if ($file->transfer->options['encryption']) {
-            $offset = $offset / $chunk_size * $crypted_chunk_size;
+            return self::readEncryptedChunk($file, $offset, $length, $chunk_size, $crypted_chunk_size);
         }
 
+        //
+        // This code is deprecated.
+        // 
+        // allow_unaligned_readchunk_range_requests is true by default
+        // so unencrypted transfers are handled there
+        // and self::readEncryptedChunk handles encrypted data
+        // 
         $bucket_name = self::getBucketName( $file );
         $object_name = self::getObjectName( $file, $offset );
 
@@ -175,6 +182,87 @@ class StorageCloudS3 extends StorageFilesystem
         }
 
         return null;
+    }
+
+
+    /**
+     * Read $length bytes of the encrypted byte stream starting at $offset.
+     *
+     * Encrypted chunks are stored under the clear-offset name of the chunk they
+     * hold (a multiple of chunk_size, see getObjectName) and each object holds
+     * crypted_chunk_size bytes of ciphertext.
+     *
+     * Two offset flavours reach this method:
+     *
+     * - Offsets aligned to chunk_size come from the encrypted archive download
+     *   protocol: the client asks for bytes k*chunk_size .. k*chunk_size +
+     *   crypted_chunk_size - 1 and consumes exactly the object that offset
+     *   names. That behaviour must not change, so such offsets keep returning
+     *   the whole object they name.
+     * - Any other offset is a position in the ciphertext stream (a download
+     *   resumed mid-chunk). It is served from the object that holds it,
+     *   spanning into the next object when the request crosses a boundary.
+     *
+     * Object names are always built from integers: the previous float
+     * remapping ($offset / $chunk_size * $crypted_chunk_size) produced
+     * fractional offsets that leaked into the padded object name (keys like
+     * ...00026214400.000039) and made S3 answer NoSuchKey, killing every
+     * encrypted download resumed at a non chunk-aligned offset.
+     */
+    private static function readEncryptedChunk(File $file, $offset, $length, $chunk_size, $crypted_chunk_size)
+    {
+        $offset = (int)$offset;
+        $encrypted_size = $file->encrypted_size;
+        $bucket_name = self::getBucketName($file);
+        $object_name = '';
+        $data = '';
+
+        try {
+            $client = self::getClient();
+
+            while ($length > 0 && $offset < $encrypted_size) {
+                if (($offset % $chunk_size) == 0) {
+                    // Encrypted archive protocol: this offset names a whole object.
+                    $object_name = self::getObjectName($file, $offset);
+                    $intra = 0;
+                    $take = min($length, $crypted_chunk_size, $encrypted_size - $offset);
+                } else {
+                    // Ciphertext stream position: find the object holding it.
+                    $object_offset = $offset - ($offset % $crypted_chunk_size);
+                    $object_name = self::getObjectName($file, ($object_offset / $crypted_chunk_size) * $chunk_size);
+                    $intra = $offset - $object_offset;
+                    $take = min($length, $crypted_chunk_size - $intra, $encrypted_size - $offset);
+                }
+
+                if ($take <= 0)
+                    break;
+
+                $result = $client->getObject(array(
+                    'Bucket' => $bucket_name,
+                    'Key'    => $object_name,
+                    'Range'  => 'bytes=' . $intra . '-' . ($intra + $take - 1),
+                ));
+
+                $part = (string) $result['Body'];
+                if ($part === '')
+                    break;
+
+                $data   .= $part;
+                $offset += strlen($part);
+                $length -= strlen($part);
+            }
+        } catch (Exception $e) {
+            $msg = 'S3: readChunk() Can not read to object_name: ' . $object_name . ' offset ' . $offset;
+            Logger::info($msg . " BaseException: " . $e->getMessage());
+
+            if (is_a($e, 'ConfigMissingParameterException')) {
+                Logger::error("NOTE: MISSING PARAMETER IN CONFIG FILE");
+                $msg .= "  NOTE: MISSING PARAMETER IN CONFIG FILE";
+            }
+            throw new StorageFilesystemCannotReadException($msg);
+        }
+
+        return ($data === '') ? null : $data;
     }
     
     /**

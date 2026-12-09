@@ -363,11 +363,20 @@ function downloadSingleFile($transfer, $recipient, $file_id, $recently_downloade
 
         if ($transfer->options['encryption'] == 1) {
             $end = $file->encrypted_size;
-            $chunk_size = $file->crypted_chunk_size;
-            stream_set_chunk_size($stream, $chunk_size);
         }
         if ($range) {
             $end = $range['end'];
+        }
+        if ($transfer->options['encryption'] == 1) {
+            $chunk_size = $file->crypted_chunk_size;
+            $remaining = $end - $offset + 1;
+            $ss = $chunk_size;
+            if( $remaining < $chunk_size ) {
+                if( Storage::sameChunk( $file, $offset, $end )) {
+                    $ss = $remaining;
+                }
+            }
+            stream_set_chunk_size($stream, $ss);
         }
         
         for (; $offset < $end; $offset += $chunk_size) {
