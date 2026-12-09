@@ -20,6 +20,12 @@ staying green.
 Files and logs live in named volumes, the configuration is generated from the
 environment at container start, and nothing in the image is written by hand.
 
+
+A second copy of this stack on the same machine needs its own project name,
+otherwise compose adopts the running one and recreates its containers:
+`docker compose -p fs-test up -d`. The project name is fixed in the compose
+file, so this only matters when two copies share a host.
+
 ## Requirements
 
 - Docker with the compose plugin, on a host that terminates TLS. The stack

@@ -62,6 +62,13 @@ $config = array(
 // context, otherwise they warn on every run and build links from localhost.
 $config['site_hostname'] = parse_url($config['site_url'], PHP_URL_HOST) ?: 'localhost';
 
+// FileSender forces https by default. That is right for a deployment behind a
+// terminator, and wrong for a stack that is deliberately served over http,
+// where it produces a redirect loop of its own making: the request comes in as
+// http, is redirected to https, and nothing listens there. Follow the scheme in
+// SITE_URL instead, so the configuration says what it means.
+$config['force_ssl'] = (parse_url($config['site_url'], PHP_URL_SCHEME) === 'https');
+
 if ($env('DB_USERNAME_ADMIN') !== null) {
     $config['db_username_admin'] = $env('DB_USERNAME_ADMIN');
     $config['db_password_admin'] = (string) $env('DB_PASSWORD_ADMIN', '');
