@@ -14,6 +14,10 @@ RedHat/CentOS or Debian platform but any Linux variant should work
 with some modifications (most notably about installing the required
 additional software packages).
 
+The documents under `/v3.0/` describe the whole 3.x series, so there is no
+separate copy for each minor release. Where a command uses a version
+number, substitute the release you are installing.
+
 While efforts have been made to make sure this documentation does not
 contain mistakes and is as clear as possible if you see an issue
 please report it so we can improve this page for everybody. Please see
@@ -101,21 +105,36 @@ drwxrwxr-x. 10 root   root    4096 May 21 12:17 classes
 ...
 ```
 
+## Installing composer
+
+Both installation methods below run `composer install`, and composer is
+not part of the distribution packages. Install it once before you
+continue:
+
+```
+curl -sS https://getcomposer.org/installer -o /tmp/composer-setup.php
+php /tmp/composer-setup.php --install-dir=/usr/local/bin --filename=composer
+composer --version
+```
+
+The last command prints a version number. The installer downloads the
+current composer release from getcomposer.org.
+
 ## Installing from source archives
 
 Download the source archive into a directory, for example ~/src. Lets
-assume you have downloaded a release and have a file at
-/tmp/filesender-3.0.tar.gz. The tarball will include the release
-tags in the directory name which might make for longer URLs than you
-might like. So in the below the filesender directory is renamed.
+assume you have downloaded the 3.16 release to
+/tmp/filesender-3.16.tar.gz. The archive unpacks into a directory named
+after the release, filesender-3.16, so the commands below rename that
+directory to filesender. Replace 3.16 with the version you downloaded.
 
 
 ```
 su -l
 mkdir -p /opt/filesender
 cd       /opt/filesender
-tar xzvf /tmp/filesender-3.0.tar.gz
-mv filesender-filesender-3.0  filesender
+tar xzvf /tmp/filesender-3.16.tar.gz
+mv filesender-3.16  filesender
 cd filesender
 composer install --no-dev
 
