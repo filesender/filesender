@@ -128,6 +128,11 @@ class Guest extends DBObject
             'type' => 'datetime',
             'null' => true
         ),
+        'get_a_link' => array(
+            'type' => 'bool',
+            'null' => false,
+            'default' => false,
+        ),
     );
 
     public static function getViewMap()
@@ -194,6 +199,7 @@ class Guest extends DBObject
     protected $expiry_extensions = 0;
     protected $service_aup_accepted_version = 0;
     protected $service_aup_accepted_time = null;
+    protected $get_a_link = 0; // get a link
 
     /**
      * Cache
@@ -266,7 +272,7 @@ class Guest extends DBObject
      *
      * @return Guest
      */
-    public static function create($recipient, $from = null)
+    public static function create($recipient, $from = null, $get_a_link = false)
     {
         $guest = new self();
         $time = time();
@@ -287,7 +293,13 @@ class Guest extends DBObject
         
         $guest->userid = Auth::user()->id;
         $guest->__set('user_email', $from);
-        $guest->__set('email', $recipient); // Throws
+        $guest->get_a_link = $get_a_link;
+        if( $guest->get_a_link ) {
+            $guest->__set('email', Config::get('guest_invite_using_get_a_link_email_placeholder'));
+        } else {
+            // Throws
+            $guest->__set('email', $recipient);
+        }
         
         $guest->status = GuestStatuses::CREATED;
         $guest->created = $time;
@@ -866,6 +878,12 @@ class Guest extends DBObject
         if ($property == 'guest_upload_expire_read_only') {
             return $this->getOption(GuestOptions::GUEST_UPLOAD_EXPIRE_READ_ONLY);
         }
+        if ($property == 'get_a_link') {
+            return $this->get_a_link;
+        }
+        if ($property == 'gal') {
+            return $this->get_a_link;
+        }
 
         throw new PropertyAccessException($this, $property);
     }
@@ -904,6 +922,8 @@ class Guest extends DBObject
             $this->transfer_options = Transfer::validateOptions($value);
         } elseif ($property == 'transfer_count') {
             $this->transfer_count = (int)$value;
+        } elseif ($property == 'get_a_link') {
+            $this->get_a_link = Utilities::isTrue($value);
         } elseif ($property == 'email') {
             if (!Utilities::validateEmail($value)) {
                 throw new BadEmailException($value);

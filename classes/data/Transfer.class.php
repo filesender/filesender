@@ -1292,7 +1292,7 @@ class Transfer extends DBObject
             if (!array_key_exists('encryption', $this->options)) {
                 return false;
             }
-            return $this->options['encryption'];
+            return Utilities::isTrue($this->options['encryption']);
         }
         if ($property == "get_a_link") {
             return $this->getOption(TransferOptions::GET_A_LINK);

@@ -30,6 +30,123 @@
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+filesender.ui.isUserGettingALink = function() {
+    var gal = false;
+    if($('.get_a_link_top_selector').length) {
+        gal = $('.get_a_link_top_selector').is(':checked');
+    }
+    return gal;
+}
+
+jQuery.fn.extend({
+    disable: function(state) {
+        if( state )
+            this.addClass('disabled');
+        else
+            this.removeClass('disabled');
+    }
+});
+jQuery.fn.extend({
+    enable: function(state) {
+        if( !state )
+            this.addClass('disabled');
+        else
+            this.removeClass('disabled');
+    }
+});
+
+// Copy download link
+const copyToClipboard = (value) => {
+    navigator.clipboard.writeText(value).then((x) => {
+        filesender.ui.notify('info', lang.tr('copied_to_clipboard'));
+    }).catch((e) => {
+        console.error(e);
+        filesender.ui.notify('error', lang.tr('copied_to_clipboard_error'));
+    });
+}
+ 
+
+filesender.ui.handle_get_a_link_change = function() {
+    var form = $('#form');
+    var gal = form.find('input[id="get_a_link"]');
+    var choice = gal.is(':checked');
+
+    console.log("AAA handle_get_a_link_change gal " + choice );
+    
+    form.find(
+        '.fieldcontainer[data-related-to="message"], .recipients,' +
+        ' .fieldcontainer[data-option="add_me_to_recipients"],' +
+        ' .fieldcontainer[data-option="email_me_copies"],' +
+        ' .fieldcontainer[data-related-to="emailfrom"],' +
+        ' .custom-checkbox[data-option="add_me_to_recipients"],' +
+        ' .fieldcontainer[data-option="enable_recipient_email_download_complete"],' +
+        ' .fieldcontainer[data-related-to="verify_email_to_download"]'
+    ).toggle(!choice);
+
+    form.find(
+        ' .emailonly'
+    ).toggle(!choice);
+    
+    form.find(
+        ' .fieldcontainer[data-option="forward_to_another_server"],' +
+        ' .fieldcontainer[data-option="forward_server_name"]'
+    ).toggle(!choice);
+
+    if( choice ) {
+        form.find('#subject').val('');
+        form.find('#message').val('');
+    }
+    
+}
+
+filesender.ui.onChangeTransferType = function (transferType) {
+    const TRANSFER_TYPES = {
+        TRANSFER_LINK: 'transfer-link',
+        TRANSFER_EMAIL: 'transfer-email'
+    }
+    if (transferType) {
+        $('.fs-transfer__transfer-fields').addClass('fs-transfer__transfer-fields--show');
+        $('.fs-transfer__transfer-settings').addClass('fs-transfer__transfer-settings--show');
+
+        const emailField = $(`[data-transfer-type='${TRANSFER_TYPES.TRANSFER_EMAIL}']`);
+        const addMeToRecipientsField = $(`#fs-transfer__add-me-to-recipients`);
+        const sendAnotherServerField = $(`[data-option='forward_to_another_server']`);
+        const sendServerNameField = $(`[data-option='forward_server_name']`);
+        const forwardOptions = $(`#fs-forward_options`);
+
+        switch (transferType) {
+            case TRANSFER_TYPES.TRANSFER_LINK:
+                emailField.addClass('fs-input-group--hide');
+                addMeToRecipientsField.addClass('fs-switch--hide');
+                sendAnotherServerField.hide();
+                sendServerNameField.hide();
+                forwardOptions.hide();
+                filesender.ui.getALink = true;
+                filesender.ui.nodes.gal.checkbox.prop('checked', true);
+
+                $('.recipients').html('');
+                $('[data-option="add_me_to_recipients"], [data-option="email_me_copies"], [data-option="enable_recipient_email_download_complete"]').prop( "checked", false );
+                $('[data-option="add_me_to_recipients"]').addClass('fs-switch--hide');
+                filesender.ui.recipients.clear();
+
+                break;
+            case TRANSFER_TYPES.TRANSFER_EMAIL:
+                emailField.removeClass('fs-input-group--hide');
+                addMeToRecipientsField.removeClass('fs-switch--hide');
+                forwardOptions.show();
+                sendAnotherServerField.show();
+                $('[data-option="add_me_to_recipients"]').removeClass('fs-switch--hide');
+                filesender.ui.getALink = false;
+                filesender.ui.nodes.gal.checkbox.prop('checked', false);
+                break;
+            default:
+                break;
+        }
+
+    }
+    filesender.ui.evalSendEnabled();
+};
+
 // Manage recipients
 filesender.ui.recipients = {
     list: [],
@@ -200,10 +317,18 @@ filesender.ui.recipients = {
 filesender.ui.evalSendEnabled = function() {
     var ok = true;
 
-    if(!filesender.ui.nodes.recipients.list.find('[email]').length) ok = false;
+    var get_a_link_checked = filesender.ui.isUserGettingALink();
+    console.log("AAA eval gal " + get_a_link_checked );
+    if( get_a_link_checked ) {
+    } else {
+        if(!filesender.ui.nodes.recipients.list.find('[email]').length) {
+            ok = false;
+        }
+    }
 
-    filesender.ui.nodes.sendbutton.button(ok ? 'enable' : 'disable');
-
+    filesender.ui.nodes.sendbutton.prop('disabled', !ok);
+    filesender.ui.nodes.sendbutton.button('disable');
+    filesender.ui.nodes.sendbutton.addClass('disabled');
     return ok;
 };
 
@@ -241,6 +366,35 @@ filesender.ui.send = function() {
         }
     }
 
+    var get_a_link_checked = filesender.ui.isUserGettingALink();
+    if( get_a_link_checked ) {
+        filesender.client.postGuestGAL(from, expires, options, function(loc,d) {
+            trcopy = filesender.config.language.copy;
+            lll = d.upload_url;
+            boxbody = `
+                        <div class="fs-copy">
+                            <span class="download_link">${lll}</span>
+
+                            <button id="copy-to-clipboard" type="button" class="fs-button">
+                                <i class="fa fa-copy"></i>
+                                ${trcopy}
+                            </button>
+                        </div>
+                    `; 
+
+            var popup = filesender.ui.wideInfoPopup(lang.tr('guest_vouchers_get_a_link').r({link: d.upload_url}),
+                                                    boxbody );
+            
+            $('#copy-to-clipboard').on('click', function(e) {
+                const element = this.parentElement.querySelector('span');
+                if (element) {
+                    const value = element.textContent;
+                    copyToClipboard(value);
+                }
+            });
+            
+        });
+    }
     var emails = filesender.ui.recipients.list;
     var sent = 0;
     for(var i=0; i<emails.length; i++) {
@@ -305,6 +459,14 @@ $(function() {
         options: {guest: {}, transfer: {}},
         sendbutton: send_voucher.find('.send'),
         message_can_not_contain_urls: send_voucher.find('textarea[name="message_can_not_contain_urls"]'),
+        gal: {
+            gal: form.find('#galgal'),
+            email: form.find('#galemail'),
+            checkbox: form.find('input[id="get_a_link"]'),
+            checkboxcontainer: form.find('.custom-control[data-option="get_a_link"]'),
+            emailcheckbox: form.find('input[id="transfer-email"]'),
+        },
+        
     };
     send_voucher.find('.guest_options input').each(function() {
         var i = $(this);
@@ -444,4 +606,47 @@ $(function() {
     $('.fs-collapse__close').on('click', function() {
         $(this.parentElement).removeClass('fs-collapse--open');
     });
+
+    var get_a_link_checked = filesender.config.guest_can_be_made_to_link;
+    
+    if(!filesender.ui.nodes.gal.gal.is(':hidden')) {    
+        filesender.ui.onChangeTransferType("transfer-link");
+        filesender.ui.nodes.gal.checkbox.prop('checked', true);
+        filesender.ui.nodes.gal.checkbox.change();
+    } else {
+        filesender.ui.onChangeTransferType("transfer-email");
+    }
+    
+    
+    filesender.ui.handle_get_a_link_change();
+    if( get_a_link_checked ) {
+        form.find('.galmodelink').show();
+        form.find('.galmodeemail').hide();
+    } else {
+        form.find('.galmodelink').hide();
+        form.find('.galmodeemail').show();
+    }
+
+    $('#get_a_link').on('change',function() {
+        if ($(this).is(":checked")) {
+            form.find('.galmodelink').show();
+            form.find('.galmodeemail').hide();
+            filesender.ui.handle_get_a_link_change();
+            filesender.ui.evalSendEnabled();
+        }
+        return false;
+    });
+
+    $('#transfer-email').on('change',function() {
+        if ($(this).is(":checked")) {
+            filesender.ui.nodes.gal.checkbox.prop('checked', false);
+            form.find('.galmodelink').hide();
+            form.find('.galmodeemail').show();
+            filesender.ui.handle_get_a_link_change();
+            filesender.ui.evalSendEnabled();
+        }
+        return false;
+    });
+
+    filesender.ui.evalSendEnabled();
 });

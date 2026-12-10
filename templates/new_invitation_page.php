@@ -110,7 +110,23 @@ if (!in_array($expireDaysSelected, $expireDays)) {
     $expireDaysSelected = $v[0];
 }
 
+$show_get_a_link_or_email_choice_section_header = false;
+$show_get_a_link_or_email_choice = false;
+$show_email_choice = true;
+$get_a_link_hidden_stanza = ' hidden="true" ';
+$email_hidden_stanza = ' hidden="true" ';
 
+if(Config::isTrue('guest_can_be_made_to_link')) {
+
+    $show_get_a_link_or_email_choice_section_header = true;
+    $show_get_a_link_or_email_choice = true;
+    $show_email_choice = true;
+    $email_hidden_stanza = "";
+    $get_a_link_hidden_stanza = "";
+    if(!$show_email_choice) {
+        $get_a_link_hidden_stanza = ' hidden="true" ';
+    }
+}
 
 //
 // Note that this needs to be called inside a div with guest_options or transfer_options
@@ -197,43 +213,93 @@ use ( $new_guests_can_only_send_to_creator,
                 <div class="col-12 col-sm-12 col-md-8 offset-md-2 col-lg-8 offset-lg-2">
                     <div class="fs-new-invitation__data">
                         <h2>
-                            {tr:invitation_title}
+                            <?php if($show_get_a_link_or_email_choice_section_header) { ?>
+                                {tr:choose_guest_invite}
+                            <?php } else { ?>
+                                {tr:invitation_title}
+                            <?php } ?>
                         </h2>
-                        <form action="">
+                        <form id="form" action="">
                             <div class="row">
                                 <div id="send_voucher" class="col-12">
-                                    <div>
-                                        <div class="fs-input-group">
-                                            <label for="to" class="mandatory">
-                                                {tr:send_invitation_to}
-                                            </label>
 
-                                            <div>
-                                                <input id="to" name="to" type="email"
-                                                       class="fs-input"
-                                                       multiple title="{tr:email_separator_msg}" value="" placeholder="{tr:enter_to_email}" />
+
+                                        <?php if($show_get_a_link_or_email_choice) { ?>
+
+                                            <div class="fs-radio-group"
+                                                 <?php echo "$get_a_link_hidden_stanza" ?>
+                                            >
+                                                <input type="radio" id="get_a_link" name="transfer-type" value="transfer-link" class="get_a_link_top_selector get_a_link transfer-link">
+
+                                                <label for="get_a_link" class="fs-radio">
+                                                    <div class="fs-radio__option">
+                                                        <span class="fs-radio__circle"></span>
+                                                        <span class="fs-radio__text">
+                                                            {tr:a_new_guest_link}
+                                                         </span>
+                                                    </div>
+                                                    <span class="fs-radio__info">
+                                                        {tr:a_new_guest_link_tip}
+                                                    </span>
+                                                </label>
                                             </div>
+                                        <?php } ?>
+
+                                        <?php if($show_email_choice) { ?>
+                                            <div class="fs-radio-group"
+                                                 <?php echo "$email_hidden_stanza" ?>
+                                            >
+                                            <input type="radio" id="transfer-email" name="transfer-type" value="transfer-email" class="transfer-email">
+
+                                            <label for="transfer-email" class="fs-radio">
+                                                <div class="fs-radio__option">
+                                                    <span class="fs-radio__circle"></span>
+                                                    <span class="fs-radio__text">
+                                                        {tr:a_new_guest_email}
+                                                    </span>
+                                                </div>
+                                                <span class="fs-radio__info">
+                                                    {tr:a_new_guest_email_tip}
+                                                </span>
+                                            </label>
                                         </div>
+                                        <?php } ?>
+                                        
 
-                                        <div class="fs-new-invitation__recipients recipients"></div>
-                                    </div>
+                                        <div class="email-options emailonly" >
+                                            <div>
+                                                <div class="fs-input-group">
+                                                    <label for="to" class="mandatory">
+                                                        {tr:send_invitation_to}
+                                                    </label>
 
-                                    <div class="fs-input-group">
-                                        <label for="subject">
-                                            {tr:subject}
-                                        </label>
-                                        <input id="subject" name="subject" type="text" placeholder="{tr:subject}">
-                                    </div>
+                                                    <div>
+                                                        <input id="to" name="to" type="email"
+                                                               class="fs-input"
+                                                               multiple title="{tr:email_separator_msg}" value="" placeholder="{tr:enter_to_email}" />
+                                                    </div>
+                                                </div>
 
-                                    <div class="fs-input-group">
-                                        <label for="message">
-                                            {tr:message}
-                                        </label>
-                                        <textarea id="message" name="message" rows="4" placeholder="{tr:optional_message}"></textarea>
-                                    </div>
+                                                <div class="fs-new-invitation__recipients recipients"></div>
+                                            </div>
 
-                                    <label class="invalid hidden-at-page-load" id="message_can_not_contain_urls">{tr:message_can_not_contain_urls}</label>
+                                            <div class="fs-input-group">
+                                                <label for="subject">
+                                                    {tr:subject}
+                                                </label>
+                                                <input id="subject" name="subject" type="text" placeholder="{tr:subject}">
+                                            </div>
 
+                                            <div class="fs-input-group">
+                                                <label for="message">
+                                                    {tr:message}
+                                                </label>
+                                                <textarea id="message" name="message" rows="4" placeholder="{tr:optional_message}"></textarea>
+                                            </div>
+
+                                            <label class="invalid hidden-at-page-load" id="message_can_not_contain_urls">{tr:message_can_not_contain_urls}</label>
+                                        </div>
+                                    
                                     <h2>{tr:transfer_settings}</h2>
 
                                     <div class="guest_options options_box">

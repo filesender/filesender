@@ -278,6 +278,8 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [guest_limit_per_user](#guest_limit_per_user)
 * [guests_expired_lifetime](#guests_expired_lifetime)
 * [guest_upload_page_hide_unchangable_options](#guest_upload_page_hide_unchangable_options)
+* [guest_can_be_made_to_link](#guest_can_be_made_to_link)
+* [guest_invite_using_get_a_link_email_placeholder](#guest_invite_using_get_a_link_email_placeholder)
 
 ## Authentication
 
@@ -3009,6 +3011,24 @@ This conflicts with the code in 'advanced' => false but is a hard coded option t
 * __type:__ bool
 * __default:__ false
 * __available:__ since before version 2.30
+
+### guest_can_be_made_to_link
+
+* __description:__ A new guest can be "made to a link" to give the link that can be sent to the guest instead of having the server directly email the new guest. One might like to force "can only send to me" to be true if using this option so that guests can not send files to anyone.
+* __mandatory:__ no
+* __type:__ bool
+* __default:__ false
+* __available:__ since 3.16
+
+
+### guest_invite_using_get_a_link_email_placeholder
+
+* __description:__ The proxy email address used when a user invites a guest with "get a link" (if guest_can_be_made_to_link is enabled). This email address should not be used by filesender it is a placeholder in case the code is trying to email the guests. This may be shown in some cases in the UI so it should be an address that does nowhere in case the user tries to send to it.
+* __mandatory:__ no
+* __type:__ string
+* __default:__ filesender-guest-get-a-link@localhost.localdomain
+* __available:__ since 3.17
+
 
 
 

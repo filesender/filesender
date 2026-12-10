@@ -189,6 +189,10 @@ class RestEndpointGuest extends RestEndpoint
             $data->expires = Validate::filter_var_regex_log(
                 "transfer.expires", $data->expires,
                 "|^[.0-9]{1,32}$|"  );
+            $data->gal = Validate::filter_var_bool(
+                "guest.gal",
+                $data->gal );
+            
         }
 
 
@@ -204,9 +208,16 @@ class RestEndpointGuest extends RestEndpoint
                                         'guest_create_limit_per_day',
                                         LogEventTypes::GUEST_CREATED_RATE, $user );
 
+        if( $data->gal ) {
+            $data->message = '';
+            $data->subject = '';
+            $data->from = '';
+            $data->recipient = $user->email;
+        }
+        
         
         // Create new guest object
-        $guest = Guest::create($data->recipient, $data->from);
+        $guest = Guest::create($data->recipient, $data->from, $data->gal );
 
         // Check rate limit
         TranslatableEmail::rateLimit( false, 'guest_created', $guest );

@@ -783,6 +783,15 @@ window.filesender.client = {
             options: options
         }, callback);
     },
+
+    postGuestGAL: function(from, expires, options, callback) {
+        return this.post('/guest', {
+            from: from,
+            gal: 1,
+            expires: expires,
+            options: options
+        }, callback);
+    },
     
     /**
      * Remind a guest

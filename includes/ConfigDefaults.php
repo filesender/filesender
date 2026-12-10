@@ -545,6 +545,9 @@ $default = array(
 
     'guest_transfers_page_number_of_days_expired_guest_can_return' => 0,
 
+    'guest_can_be_made_to_link' => false,
+    'guest_invite_using_get_a_link_email_placeholder' => 'filesender-guest-get-a-link@localhost.localdomain',
+    
     
     'guest_options' => array(
         'email_upload_started' => array(
