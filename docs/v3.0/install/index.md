@@ -313,7 +313,7 @@ edit config/config.php
   'errorreporting' => false,
    ...
   'session.cookie.secure' => true,        // https site only!
-  'session.cookie.samesite' => 'Strict',  // cookie option SameSite=Strict
+  'session.cookie.samesite' => \SimpleSAML\Utils\HTTP::canSetSameSiteNone() ? 'None' : null,
   'session.phpsession.httponly' => true,  // cookie option HttpOnly
 
    ...
@@ -326,6 +326,16 @@ edit config/config.php
   ],
   ...
 ```
+
+'session.cookie.samesite' must not be set to 'Strict' or 'Lax'. The SAML
+response from the identity provider arrives as a cross-site POST, and
+browsers do not send cookies with either value on such a request.
+SimpleSAMLphp then loses the session and the login fails with "Could not
+load state specified by InResponseTo". 'None' is required for the
+HTTP-POST binding and depends on 'session.cookie.secure', which is set
+above. The expression shown is the one used in the SimpleSAMLphp
+configuration template and keeps browsers without support for 'None'
+working.
 
 Set the default salt and admin password to something other than the defaults.
 Note that the command used in setting the SALT and password are taken from the
@@ -383,12 +393,13 @@ the header_x_frame_options filesender config.php setting. This will
 inform the browser to fail to load any part of your site in a frame
 which will help strengthen your site against clickjacking.
 
-You may also like to edit cookies at the web server level to set
-"SameSite=Strict" as part of each cookie. Setting the
-[SameSite](https://www.owasp.org/index.php/SameSite) parameter has
-been added to the apache template shown below. This will prevent the
-SimpleSAML authentication cookies being sent to the site from cross
-site requests.
+The apache template shown below sets 'SameSite=Strict' on the cookies
+FileSender sets itself and 'SameSite=None; Secure' on the SimpleSAMLphp
+cookies. The split is deliberate: the SAML response is delivered as a
+cross-site POST, so a 'Strict' or 'Lax' cookie is not sent with it and
+the login fails. See the
+[SameSite](https://www.owasp.org/index.php/SameSite) parameter for
+background.
 
 The apache template configuration file also sets the HTTP
 Strict-Transport-Security (HSTS) header for all FileSender responses
