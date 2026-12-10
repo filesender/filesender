@@ -8,5 +8,5 @@
 // 
 ?>
 <p>
-    Ferdig utlogget, takk for at du brukte {cfg:site_name}.
+    Du er nå logget ut. Takk for at du brukte {cfg:site_name}.
 </p>

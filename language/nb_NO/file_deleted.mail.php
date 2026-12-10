@@ -7,28 +7,28 @@
 // 
 // 
 ?>
-subject: Fil er ikke lenger tilgjengelig for nedlasting
+subject: Filen er ikke lenger tilgjengelig for nedlasting
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Filen {file.path} ({size:file.size}) er slettet fra overføring #{transfer.id} og er ikke lenger tilgjengelig for nedlasting.
+Filen {file.path} ({size:file.size}) er slettet fra overføring nr. {transfer.id} og er ikke lenger tilgjengelig for nedlasting.
 
-Med hilsen
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Filen {file.path} ({size:file.size}) er slettet fra overføring #{transfer.id} og er ikke lenger tilgjengelig for nedlasting.
+    Filen {file.path} ({size:file.size}) er slettet fra overføring nr. {transfer.id} og er ikke lenger tilgjengelig for nedlasting.
 </p>
 
 <p>
-    Med hilsen<br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

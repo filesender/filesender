@@ -11,24 +11,24 @@ subject: Gjesteinvitasjonen er utløpt
 
 {alternative:plain}
 
-Hei,
+Hei
 
-En gjesteinvitasjon fra {guest.user_email} har gått ut på dato.
+En gjesteinvitasjon fra {guest.user_email} har utløpt.
 
-Med vennlig hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    En gjesteinvitasjon fra <a href="mailto:{guest.user_email}">{guest.user_email}</a> har gått ut på dato.
+    En gjesteinvitasjon fra <a href="mailto:{guest.user_email}">{guest.user_email}</a> har utløpt.
 </p>
 
 <p>
-    Med vennlig hilsen,<br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

@@ -7,4 +7,4 @@
 // 
 // 
 ?>
-Har du spørsmål? Ta kontakt med hjelpetjenesten ved din institusjon.
+Har du spørsmål? Ta kontakt med hjelpetjenesten ved institusjonen din.

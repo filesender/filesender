@@ -7,7 +7,7 @@
 // 
 // 
 ?>
-<h1>{cfg:site_name} er mellombels ute av drift</h1>
+<h1>{cfg:site_name} er under vedlikehald</h1>
 <p>
   Kom gjerne attende seinare.
 </p>

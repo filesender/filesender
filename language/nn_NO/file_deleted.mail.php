@@ -11,24 +11,24 @@ subject: Fila er ikkje lenger tilgjengeleg for nedlasting
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Fila {file.path} ({size:file.size}) er sletta frå overføringa nr. {transfer.id} og er ikkje lenger tilgjengeleg for nedlasting.
+Fila {file.path} ({size:file.size}) er sletta frå overføring nr. {transfer.id} og er ikkje lenger tilgjengeleg for nedlasting.
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Fila {file.path} ({size:file.size}) er sletta frå overføringa nr. {transfer.id} og er ikkje lenger tilgjengeleg for nedlasting.
+    Fila {file.path} ({size:file.size}) er sletta frå overføring nr. {transfer.id} og er ikkje lenger tilgjengeleg for nedlasting.
 </p>
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

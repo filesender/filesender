@@ -7,13 +7,13 @@
 // 
 // 
 ?>
-subject: Nedlastingstilgong fjerna
+subject: Nedlastingstilgang fjerna
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Tilgangen til å laste ned filar frå overføring nr.  {transfer.id} er avslutta.
+Tilgangen til å laste ned filer frå overføring nr. {transfer.id} er fjerna.
 
 Med venleg helsing
 {cfg:site_name}
@@ -21,11 +21,11 @@ Med venleg helsing
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Tilgangen til å laste ned filar frå overføring nr.  {transfer.id} er avslutta.
+    Tilgangen til å laste ned filer frå overføring nr. {transfer.id} er fjerna.
 </p>
 
 <p>

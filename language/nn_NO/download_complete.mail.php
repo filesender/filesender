@@ -11,7 +11,7 @@ subject: Nedlasting fullført
 
 {alternative:plain}
 
-Hei,
+Hei
 
 Nedlastinga av {if:files>1}filene{else}fila{endif} nedanfor er fullført:
 
@@ -21,13 +21,13 @@ Nedlastinga av {if:files>1}filene{else}fila{endif} nedanfor er fullført:
 {files.first().path} ({size:files.first().size})
 {endif}
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
@@ -47,6 +47,6 @@ Med venleg helsing,
 </p>
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

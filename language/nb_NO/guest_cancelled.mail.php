@@ -7,28 +7,28 @@
 // 
 // 
 ?>
-subject: Gjesteopplastingstilgang avbrutt
+subject: Gjesteinvitasjon trukket tilbake
 
 {alternative:plain}
 
-Hei,
+Hei
 
-En tilgang gitt av {guest.user_email} er avsluttet.
+En gjesteinvitasjon fra {guest.user_email} er trukket tilbake.
 
-Med hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    En tilgang gitt av <a href="mailto:{guest.user_email}">{guest.user_email}</a> er avsluttet.
+    En gjesteinvitasjon fra <a href="mailto:{guest.user_email}">{guest.user_email}</a> er trukket tilbake.
 </p>
 
 <p>
-    Med hilsen <br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

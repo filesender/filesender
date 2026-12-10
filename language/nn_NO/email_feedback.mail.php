@@ -7,28 +7,28 @@
 // 
 // 
 ?>
-subject: Tilbakemelding frå {if:target_type=="recipient"}mottakar{endif}{if:target_type=="guest"}gjest{endif}#{target_id} {target.email}
+subject: Tilbakemelding frå {if:target_type=="recipient"}mottakar{endif}{if:target_type=="guest"}gjesteopplastar{endif} nr. {target_id} {target.email}
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Vi har fått ei tilbakemelding på e-post frå {if:target_type=="recipient"}mottakaren{endif}{if:target_type=="guest"}gjesten{endif}#{target_id} {target.email}. Sjå vedlegget.
+Vi har fått ei tilbakemelding på e-post frå {if:target_type=="recipient"}mottakar{endif}{if:target_type=="guest"}gjesteopplastar{endif} nr. {target_id} {target.email}. Sjå vedlegget.
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Vi har fått ei tilbakemelding på e-post frå {if:target_type=="recipient"}mottakaren{endif}{if:target_type=="guest"}gjesten{endif}#{target_id} {target.email}. Sjå vedlegget.
+    Vi har fått ei tilbakemelding på e-post frå {if:target_type=="recipient"}mottakar{endif}{if:target_type=="guest"}gjesteopplastar{endif} nr. {target_id} {target.email}. Sjå vedlegget.
 </p>
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

@@ -7,26 +7,26 @@
 // 
 // 
 ?>
-subject: Rapport om {target.type} nr. {target.id}
+subject: Rapport om {if:target.type == "Transfer"}overføring{endif}{if:target.type == "File"}fil{endif}{if:target.type == "Recipient"}mottakar{endif} nr. {target.id}
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Rapporten om overføringa nr. {target.id} ligg ved denne e-posten.
+Rapporten ligg ved denne e-posten.
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Rapporten om overføringa nr. {target.id} ligg ved denne e-posten.
+    Rapporten ligg ved denne e-posten.
 </p>
 
-<p>Med venleg helsing,<br/>
+<p>Med venleg helsing<br/>
 {cfg:site_name}</p>

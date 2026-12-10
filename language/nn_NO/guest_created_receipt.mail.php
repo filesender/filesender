@@ -11,17 +11,17 @@ subject: Gjesteinvitasjon sendt
 
 {alternative:plain}
 
-Hei,
+Hei
 
 Ein gjesteinvitasjon med tilgang til {cfg:site_name} er sendt til {guest.email}.
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
@@ -29,6 +29,6 @@ Med venleg helsing,
 </p>
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

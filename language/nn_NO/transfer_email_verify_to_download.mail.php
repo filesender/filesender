@@ -20,9 +20,9 @@ subject: {cfg:site_name}: Eingongskode for nedlasting
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Nokon (truleg du) har bede om ein eingongs verifikasjonskode for å laste ned
+Nokon (truleg du) har bede om ein eingongskode for å laste ned
 ei fil som er gjord tilgjengeleg for deg via tenesta {cfg:site_name}.
 Dette er verifikasjonskoden du treng for å laste ned overføringa:
 
@@ -32,11 +32,11 @@ Dette er verifikasjonskoden du treng for å laste ned overføringa:
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-Nokon (truleg du) har bede om ein eingongs verifikasjonskode for å laste ned
+Nokon (truleg du) har bede om ein eingongskode for å laste ned
 ei fil som er gjord tilgjengeleg for deg via tenesta {cfg:site_name}.
 Dette er verifikasjonskoden du treng for å laste ned overføringa:
 </p>
@@ -45,6 +45,6 @@ Dette er verifikasjonskoden du treng for å laste ned overføringa:
 </p>
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

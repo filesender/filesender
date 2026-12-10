@@ -8,5 +8,5 @@
 // 
 ?>
 <p>
-Ønsker du å slette din {cfg:site_name}-konto? Du vil også slette alle filene dine, inviterte gjesteopplastere og feilsøkingsinformasjonen din. Institusjonen din styrer brukernavnet og passordet ditt. Slett disse hos institusjonen din.
+Ønsker du å slette {cfg:site_name}-kontoen din? Da sletter du også alle filene dine, inviterte gjesteopplastere og feilsøkingsinformasjonen din. Institusjonen din styrer brukernavnet og passordet ditt. Kontakt institusjonen for å slette disse.
 </p>

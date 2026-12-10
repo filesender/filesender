@@ -12,9 +12,9 @@ subject: {transfer.subject}
 
 {alternative:plain}
 
-Hei,
+Hei
 
-{if:transfer.files>1}Disse filene er{else}Denne filen er{endif} lastet opp til {cfg:site_name} av {transfer.user_email}, og du har fått tillatelse til å laste ned {if:transfer.files>1}innholdet i dem{else}innholdet i filen{endif}:
+{if:transfer.files>1}Disse filene er{else}Denne filen er{endif} lastet opp til {cfg:site_name} av {transfer.user_email}, og du har fått tillatelse til å laste {if:transfer.files>1}dem{else}den{endif} ned:
 
 {if:transfer.files>1}{each:transfer.files as file}
   - {file.path} ({size:file.size})
@@ -32,17 +32,17 @@ Personlig melding fra {transfer.user_email}: {transfer.subject}
 {transfer.message}
 {endif}
 
-Med vennlig hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    {if:transfer.files>1}Disse filene er{else}Denne filen er{endif} lastet opp til <a href="{cfg:site_url}">{cfg:site_name}</a> av <a href="mailto:{transfer.user_email}">{transfer.user_email}</a>, og du har fått tillatelse til å laste ned {if:transfer.files>1}innholdet i dem{else}innholdet i filen{endif}.
+    {if:transfer.files>1}Disse filene er{else}Denne filen er{endif} lastet opp til <a href="{cfg:site_url}">{cfg:site_name}</a> av <a href="mailto:{transfer.user_email}">{transfer.user_email}</a>, og du har fått tillatelse til å laste {if:transfer.files>1}dem{else}den{endif} ned.
 </p>
 
 <table rules="rows">
@@ -93,6 +93,6 @@ Med vennlig hilsen,
 {endif}
 
 <p>
-    Med vennlig hilsen,<br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

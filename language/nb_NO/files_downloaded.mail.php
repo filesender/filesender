@@ -7,13 +7,13 @@
 // 
 // 
 ?>
-subject: Nedlastings kvittering
+subject: Nedlastingskvittering
 
 {alternative:plain}
 
-Hei,
+Hei
 
-{if:files>1}Flere filer{else}En fil{endif} du lastet opp har blitt lastet ned fra {cfg:site_name} {if:files.first().transfer.get_a_link}fra en overføringslinke:{else}av {recipient.email} :{endif}
+{if:files>1}Flere filer{else}En fil{endif} du lastet opp, har blitt lastet ned fra {cfg:site_name} {if:files.first().transfer.get_a_link}via en overføringslenke:{else}av {recipient.email}:{endif}
 
 {if:files>1}{each:files as file}
   - {file.path} ({size:file.size})
@@ -21,19 +21,19 @@ Hei,
 {files.first().path} ({size:files.first().size})
 {endif}
 
-Du kan se filen(e) og detaljert nedlastingsstatistikk på overføringsiden på {files.first().transfer.link}.
+Du kan se filen(e) og detaljert nedlastingsstatistikk på overføringssiden: {files.first().transfer.link}.
 
-Med hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    {if:files>1}Flere filer{else}En fil{endif} du lastet opp har blitt lastet ned fra {cfg:site_name} {if:files.first().transfer.get_a_link}fra en overførings linke{else}av {recipient.email}{endif}.
+    {if:files>1}Flere filer{else}En fil{endif} du lastet opp, har blitt lastet ned fra {cfg:site_name} {if:files.first().transfer.get_a_link}via en overføringslenke{else}av {recipient.email}{endif}:
 </p>
 
 <p>
@@ -49,10 +49,10 @@ Med hilsen,
 </p>
 
 <p>
-    Du kan se filen(e) og detaljert nedlastingsstatistikk på overføringsiden på  <a href="{files.first().transfer.link}">{files.first().transfer.link}</a>.
+    Du kan se filen(e) og detaljert nedlastingsstatistikk på overføringssiden: <a href="{files.first().transfer.link}">{files.first().transfer.link}</a>.
 </p>
 
 <p>
-    Med hilsen,<br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

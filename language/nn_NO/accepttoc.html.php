@@ -7,4 +7,4 @@
 // 
 // 
 ?>
-Eg godtek vilkåra og føresetnadane for denne tenesta
+Eg godtek vilkåra for denne tenesta

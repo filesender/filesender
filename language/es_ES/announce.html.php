@@ -9,35 +9,37 @@
 ?>
 <?php
 /*
- * Sample announcement file for English (en_AU).
- * This file produces no output by default.
+ * ejemplo de fichero announcement para Español (es_ES)
+ * Este fichero no produce ningúna salida de forma predeterminada
  *
- * To display an announcement, copy this file to config/language/en_AU/announce.html.php
- * and replace this comment block with your HTML content.
- * Files in config/language/ take precedence and are not overwritten by upstream updates.
+ * Para mostrar un anuncio, copia este fichero a config/language/es_ES/announce.html.php
+ * y sustituye este comentario con tu propio contenido HTML.
+ * Los ficheros que residan en config/language tiene precedencia y no se machacarán por
+ * actualizaciones posteriores
  *
- * Example content:
+ * Ejemplo de contenido
  *
- *   General notice (blue):
+ *   Notificación de carácter general (azul)
  *
  *     <div class="site-announcement">
- *         <h2>Notice</h2>
- *         <p>This site is a test environment (filesender-test).</p>
+ *         <h2>Aviso</h2>
+ *         <p>Esta instalación es un entorno de prueba (filesender-test).</p>
  *     </div>
  *
- *   Scheduled maintenance (yellow):
+ *   Notificación programada (amarillo)
  *
  *     <div class="site-announcement site-announcement--warning">
- *         <h2>Scheduled Maintenance Notice</h2>
- *         <p>System maintenance will be performed on YYYY-MM-DD from HH:MM to HH:MM (UTC+?).<br>
- *         The service will be unavailable during this period.</p>
+ *         <h2>Aviso de tareas de mantenimiento</h2>
+ *
+ *         <p>Se informa a los usuarios que realizarán tareas de mantenimiento el día YYYY-MM-DD
+ *         desde las HH:MM hasta las HH:MM (UTC+1).<br>
  *     </div>
  *
- *   Urgent / outage (red):
+ *   Notificación urgente / (rojo de ira)
  *
  *     <div class="site-announcement site-announcement--danger">
- *         <h2>Service Disruption</h2>
- *         <p>We are currently experiencing a service disruption. We apologize for the inconvenience.</p>
+ *         <h2>Parada del servicio</h2>
+ *         <p>Estamos sufriendo un corte del servicio. Rogamos perdonen las molestias.</p>
  *     </div>
  */
 ?>

@@ -7,30 +7,30 @@
 // 
 // 
 ?>
-subject: Gjest startet å laste opp filer
+subject: Gjesteopplasteren begynte å laste opp filer
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Gjesten nedenfor har startet å laste opp filer med invitasjonen din:
+Gjesteopplasteren nedenfor har begynt å laste opp filer med invitasjonen din:
 
-Gjest: {guest.email}
+Gjesteopplaster: {guest.email}
 Invitasjonslenke: {cfg:site_url}?s=upload&vid={guest.token}
 
-Invitasjonen er tilgjengelig til {date:guest.expires}, og blir deretter slettet automatisk.
+Invitasjonen er tilgjengelig til {date:guest.expires} og blir deretter slettet automatisk.
 
-Med vennlig hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Gjesten nedenfor har startet å laste opp filer med invitasjonen din:
+    Gjesteopplasteren nedenfor har begynt å laste opp filer med invitasjonen din:
 </p>
 
 <table rules="rows">
@@ -41,7 +41,7 @@ Med vennlig hilsen,
     </thead>
     <tbody>
         <tr>
-            <td>Gjest</td>
+            <td>Gjesteopplaster</td>
             <td><a href="mailto:{guest.email}">{guest.email}</a></td>
         </tr>
         <tr>
@@ -56,6 +56,6 @@ Med vennlig hilsen,
 </table>
 
 <p>
-    Med vennlig hilsen,<br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

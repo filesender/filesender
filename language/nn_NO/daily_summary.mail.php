@@ -11,13 +11,13 @@ subject: Dagleg samandrag av overføringa
 
 {alternative:plain}
 
-Hei,
+Hei
 
 Nedanfor finn du eit samandrag av nedlastingane frå overføringa {transfer.id} (lasta opp {date:transfer.created}):
 
 {if:events}
 {each:events as event}
-  - {event.who} lasta ned {if:event.what == "archive"}arkivet{else}fila {event.what_name}{endif} {datetime:event.when}
+  - {if:event.who}{event.who}{else}Nokon{endif} lasta ned {if:event.what == "archive"}arkivet{else}fila {event.what_name}{endif} {datetime:event.when}
 {endeach}
 {else}
 Ingen nedlastingar
@@ -25,13 +25,13 @@ Ingen nedlastingar
 
 Du finn fleire detaljar på {transfer.link}
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
@@ -41,7 +41,7 @@ Med venleg helsing,
 {if:events}
 <ul>
 {each:events as event}
-    <li>{event.who} lasta ned {if:event.what == "archive"}arkivet{else}fila {event.what_name}{endif} {datetime:event.when}</li>
+    <li>{if:event.who}{event.who}{else}Nokon{endif} lasta ned {if:event.what == "archive"}arkivet{else}fila {event.what_name}{endif} {datetime:event.when}</li>
 {endeach}
 </ul>
 {else}
@@ -55,6 +55,6 @@ Med venleg helsing,
 </p>
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

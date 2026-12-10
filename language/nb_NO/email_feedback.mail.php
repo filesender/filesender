@@ -7,28 +7,28 @@
 // 
 // 
 ?>
-subject: Tilbakemelding fra {if:target_type=="recipient"}mottaker{endif}{if:target_type=="guest"}gjesteopplaster{endif}#{target_id} {target.email}
+subject: Tilbakemelding fra {if:target_type=="recipient"}mottaker{endif}{if:target_type=="guest"}gjesteopplaster{endif} nr. {target_id} {target.email}
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Vi har mottatt en tilbakemelding fra {if:target_type=="recipient"}mottaker{endif}{if:target_type=="guest"}gjesteopplaster{endif}#{target_id} {target.email}, som ligger vedlagt denne meldingen.
+Vi har mottatt en tilbakemelding fra {if:target_type=="recipient"}mottaker{endif}{if:target_type=="guest"}gjesteopplaster{endif} nr. {target_id} {target.email}. Se vedlegget.
 
-Med hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Vi har mottatt en tilbakemelding fra {if:target_type=="recipient"}mottaker{endif}{if:target_type=="guest"}gjesteopplaster{endif}#{target_id} {target.email}, som ligger vedlagt denne meldingen.
+    Vi har mottatt en tilbakemelding fra {if:target_type=="recipient"}mottaker{endif}{if:target_type=="guest"}gjesteopplaster{endif} nr. {target_id} {target.email}. Se vedlegget.
 </p>
 
 <p>
-    Med hilsen,<br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

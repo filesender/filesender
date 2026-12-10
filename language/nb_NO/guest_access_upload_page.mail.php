@@ -7,28 +7,28 @@
 // 
 // 
 ?>
-subject: Gjesteopplaster åpnet opplastingssiden
+subject: Gjesteopplasteren åpnet opplastingssiden
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Gjesteopplaster {guest.email} har åpnet opplastingssiden via invitasjonen din.
+Gjesteopplasteren {guest.email} har åpnet opplastingssiden via invitasjonen din.
 
-Med hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Gjesteopplaster <a href="mailto:{guest.email}">{guest.email}</a> har åpnet opplastingssiden via invitasjonen din.
+    Gjesteopplasteren <a href="mailto:{guest.email}">{guest.email}</a> har åpnet opplastingssiden via invitasjonen din.
 </p>
 
 <p>
-   Med hilsen,<br />
+   Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

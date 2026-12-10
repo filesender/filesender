@@ -9,6 +9,10 @@
 ?>
 <?php
 $lang['OpenPGP'] = 'OpenPGP';
+$lang['a_new_guest_email'] = 'An email';
+$lang['a_new_guest_email_tip'] = 'We send the guest voucher direclty to your guest';
+$lang['a_new_guest_link'] = 'A link';
+$lang['a_new_guest_link_tip'] = 'You send the guest voucher to your recipients';
 $lang['a_transfer_link'] = 'A transfer link';
 $lang['a_transfer_link_tip'] = 'You send the download link to your recipients';
 $lang['about'] = 'About';
@@ -113,6 +117,7 @@ $lang['change_password'] = 'Change password';
 $lang['choose_files'] = 'Choose how you want to transfer your files';
 $lang['choose_files_forced_email'] = 'Files will be emailed to your nominated destination.';
 $lang['choose_files_forced_get_a_link'] = 'You will get a link to the uploaded files.';
+$lang['choose_guest_invite'] = 'Choose how you want to invite somebody to send files';
 $lang['clear_all'] = 'Clear all';
 $lang['clear_api_secret'] = 'Clear API secret';
 $lang['clear_client_logs'] = 'Clear client logs';
@@ -390,6 +395,7 @@ $lang['guest_transfer_settings'] = 'Settings for the transfer the guest creates'
 $lang['guest_transfers'] = 'Guest transfers';
 $lang['guest_upload_default_expire_is_guest_expire'] = 'Guest uploads expire at or before when the guest invitation expires';
 $lang['guest_upload_expire_read_only'] = 'Guest can not change the expire time for uploads';
+$lang['guest_vouchers_get_a_link'] = 'Guest voucher link';
 $lang['guest_vouchers_sent'] = 'Guest vouchers sent';
 $lang['guests'] = 'Guests';
 $lang['guests_page'] = 'Guests';
@@ -915,10 +921,3 @@ $lang['you_have_a_openpgp_public_key_known_to_system'] = 'You have an OpenPGP pu
 $lang['your_download_link'] = 'Here\'s your download link';
 $lang['your_invitation_was_sent_to'] = 'Your invitation was sent to';
 $lang['your_transfer_was_sent'] = 'Your transfer was sent to the following email addresses';
-
-$lang['choose_guest_invite'] = 'Choose how you want to invite somebody to send files';
-$lang['a_new_guest_link'] = 'A link';
-$lang['a_new_guest_link_tip'] = 'You send the guest voucher to your recipients';
-$lang['a_new_guest_email'] = 'An email';
-$lang['a_new_guest_email_tip'] = 'We send the guest voucher direclty to your guest';
-$lang['guest_vouchers_get_a_link'] = 'Guest voucher link';

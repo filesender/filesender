@@ -11,23 +11,23 @@ subject: Varsel om lagringsbruk
 
 {alternative:plain}
 
-Hei,
+Hei
 
 Lagringsbruken til {cfg:site_name} krev merksemd:
 
 {each:warnings as warning}
-  - {warning.filesystem} ({size:warning.total_space}) har berre {size:warning.free_space} att ({warning.free_space_pct}%)
+  - {warning.filesystem} ({size:warning.total_space}) har berre {size:warning.free_space} att ({warning.free_space_pct} %)
 {endeach}
 
 Du finn fleire detaljar på {cfg:site_url}
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
@@ -36,7 +36,7 @@ Med venleg helsing,
 
 <ul>
 {each:warnings as warning}
-    <li>{warning.filesystem} ({size:warning.total_space}) har berre {size:warning.free_space} att ({warning.free_space_pct}%)</li>
+    <li>{warning.filesystem} ({size:warning.total_space}) har berre {size:warning.free_space} att ({warning.free_space_pct} %)</li>
 {endeach}
 </ul>
 
@@ -45,6 +45,6 @@ Med venleg helsing,
 </p>
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

@@ -7,28 +7,28 @@
 // 
 // 
 ?>
-subject: Gjesteinvitasjon avbroten
+subject: Gjesteinvitasjon trekt tilbake
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Ei gjesteinvitasjon frå {guest.user_email} er avbroten.
+Ein gjesteinvitasjon frå {guest.user_email} er trekt tilbake.
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Ei gjesteinvitasjon frå <a href="mailto:{guest.user_email}">{guest.user_email}</a> er avbroten.
+    Ein gjesteinvitasjon frå <a href="mailto:{guest.user_email}">{guest.user_email}</a> er trekt tilbake.
 </p>
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

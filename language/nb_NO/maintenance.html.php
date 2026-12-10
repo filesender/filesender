@@ -7,7 +7,7 @@
 // 
 // 
 ?>
-<h1>{cfg:site_name} er midlertidig ute av drift</h1>
+<h1>{cfg:site_name} er under vedlikehold</h1>
 <p>
   Kom gjerne tilbake senere.
 </p>

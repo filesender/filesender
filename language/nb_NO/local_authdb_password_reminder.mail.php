@@ -11,20 +11,20 @@ subject: Invitasjon til å bruke {cfg:site_name}
 
 {alternative:plain}
 
-Hei,
+Hei
 
 Du har fått en invitasjon til å bruke {cfg:site_name} på {cfg:site_url}.
 Det midlertidige passordet ditt er {password}.
 
 Vi anbefaler at du går til profilsiden og endrer passordet når du begynner å bruke tjenesten.
 
-Med vennlig hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
@@ -35,6 +35,6 @@ Vi anbefaler at du går til profilsiden og endrer passordet når du begynner å 
 </p>
 
 <p>
-    Med vennlig hilsen,<br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

@@ -11,7 +11,7 @@ subject: {if:transfer.files>1}Filer{else}Fil{endif} lasta opp
 
 {alternative:plain}
 
-Hei,
+Hei
 
 {if:transfer.files>1}Desse filene er{else}Denne fila er{endif} lasta opp til {cfg:site_name}.
 
@@ -25,13 +25,13 @@ Hei,
 
 Meir informasjon: {transfer.link}
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
@@ -75,6 +75,6 @@ Med venleg helsing,
 </table>
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

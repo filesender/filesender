@@ -16,35 +16,39 @@
 // 
 // 
 ?>
-subject: {cfg:site_name}: One time verification code for download
+<?php 
+// WARNING, this is a read only file created by import scripts
+// WARNING
+// WARNING,  Changes made to this file will be clobbered
+// WARNING
+// WARNING,  Please make changes on poeditor instead of here
+// 
+// 
+?>
+Subject: Descarga del {cfg:site_name} con código de verificación de un solo uso
 
 {alternative:plain}
 
-Hello,
+Hola,
+Alguien, seguramente usted, ha pedido un código de verificación de un solo uso para poder descargar un archivo del {cfg:site_name}.
 
-Somebody (probably you) has requested a one time verification code in order to
-download a file which was made available to you through the {cfg:site_name} service.
-This is your email verification code to download this transfer:
-
+Código de verificación:
 {verificationCode}
-
 
 {alternative:html}
 
 <p>
-    Hello,
+Hola<br/>
+Alguien, seguramente usted, ha pedido un c&oacute;digo de verificaci&oacute;ón de un solo uso para poder
+ descargar un archivo del {cfg:site_name}.
 </p>
 
 <p>
-Somebody (probably you) has requested a one time verification code in order to
-download a file which was made available to you through the {cfg:site_name} service.
-This is your email verification code to download this transfer:
-</p>
-<p>
+C&oacute;digo de verificaci&oacute;ón:<br/>
 {verificationCode}
 </p>
 
 <p>
-    Best regards,<br />
+    Saludos<br />
     {cfg:site_name}
 </p>

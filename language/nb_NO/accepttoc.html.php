@@ -7,4 +7,4 @@
 // 
 // 
 ?>
-Jeg godtar vilkårene og betingelsene for denne tjenesten
+Jeg godtar vilkårene for denne tjenesten

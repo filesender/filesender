@@ -8,7 +8,6 @@
 // 
 ?>
 subject: Plik(i) wygasły
-subject: (Pliki wygasły) {transfer.subject}
 
 {alternative:plain}
 

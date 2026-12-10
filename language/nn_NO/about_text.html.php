@@ -9,5 +9,5 @@
 ?>
 <p>
     {cfg:site_name} nyttar FileSender (<a rel="nofollow" href="http://www.filesender.org/" target="_blank">www.filesender.org</a>),
-    som er utvikla for å møte behova i universitets- og forskingsmiljøa.
+    som er utvikla for å dekkje trongen i universitets- og forskingsmiljøa.
 </p>
