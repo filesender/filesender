@@ -11,23 +11,23 @@ subject: Varsel om lagringsbruk
 
 {alternative:plain}
 
-Hei,
+Hei
 
 Lagringsbruken til {cfg:site_name} krever oppmerksomhet:
 
 {each:warnings as warning}
-  - {warning.filesystem} ({size:warning.total_space}) har bare {size:warning.free_space} igjen ({warning.free_space_pct}%)
+  - {warning.filesystem} ({size:warning.total_space}) har bare {size:warning.free_space} igjen ({warning.free_space_pct} %)
 {endeach}
 
 Du finner flere detaljer på {cfg:site_url}
 
-Med vennlig hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
@@ -36,7 +36,7 @@ Med vennlig hilsen,
 
 <ul>
 {each:warnings as warning}
-    <li>{warning.filesystem} ({size:warning.total_space}) har bare {size:warning.free_space} igjen ({warning.free_space_pct}%)</li>
+    <li>{warning.filesystem} ({size:warning.total_space}) har bare {size:warning.free_space} igjen ({warning.free_space_pct} %)</li>
 {endeach}
 </ul>
 
@@ -45,6 +45,6 @@ Med vennlig hilsen,
 </p>
 
 <p>
-    Med vennlig hilsen,<br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

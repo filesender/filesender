@@ -7,7 +7,7 @@
 // 
 // 
 ?>
-<h3>Logg inn</h3>
+<h3>Innlogging</h3>
 <ul class="fa-ul">
     <li><i class="fa-li fa fa-caret-right"></i>Du logger inn via en av identitetstilbyderne i listen med den vanlige institusjonskontoen din. Kontakt lokal IT-støtte hvis du ikke finner institusjonen din i listen, eller hvis du ikke får logget inn.</li>
 </ul>
@@ -24,9 +24,9 @@
     <li><i class="fa-li fa fa-caret-right"></i>For å aktivere denne funksjonen trenger du bare å bruke en oppdatert nettleser som støtter HTML5, den nyeste versjonen av «nettets språk».</li>
     <li><i class="fa-li fa fa-caret-right"></i>Oppdaterte versjoner av Firefox og Chrome på Windows, Mac OS X og Linux fungerer.</li>
     <li><i class="fa-li fa fa-caret-right"></i>
-        Du kan <strong>fortsette</strong> en avbrutt eller avlyst opplasting. For å fortsette en opplasting sender du ganske enkelt <strong>nøyaktig de samme filene</strong> på nytt.
+        Du kan <strong>fortsette</strong> en avbrutt eller stoppet opplasting. For å fortsette en opplasting sender du ganske enkelt <strong>nøyaktig de samme filene</strong> på nytt.
         Kontroller at filene har <strong>samme navn og størrelse</strong> som før.
-        Når opplastingen starter, skal du se at framdriftslinjen hopper til stedet der opplastingen ble avbrutt, og fortsetter derfra.
+        Når opplastingen starter, skal du se at fremdriftslinjen hopper til stedet der opplastingen ble avbrutt, og fortsetter derfra.
     </li>
 </ul>
 
@@ -41,14 +41,14 @@
     <li><i class="fa-li fa fa-caret-right"></i>Alle moderne nettlesere fungerer fint; nedlasting krever ingen spesielle funksjoner.</li>
 </ul>
 
-<h3>Konfigurerte begrensninger for tjenesten</h3>
+<h3>Grenser for tjenesten</h3>
 <ul class="fa-ul">
     <li><i class="fa-li fa fa-caret-right"></i><strong>Maksimalt antall mottakere: </strong>{cfg:max_transfer_recipients} e-postadresser adskilt med komma eller semikolon</li>
     <li><i class="fa-li fa fa-caret-right"></i><strong>Maksimalt antall filer per overføring: </strong>{cfg:max_transfer_files}</li>
     <li><i class="fa-li fa fa-caret-right"></i><strong>Maksimal størrelse per overføring: </strong>{size:cfg:max_transfer_size}</li>
     <li><i class="fa-li fa fa-caret-right"></i><strong>Maksimal filstørrelse per fil for nettlesere uten HTML5: </strong>{size:cfg:max_legacy_file_size}</li>
-    <li><i class="fa-li fa fa-caret-right"></i><strong>Antall dager før overføringen utløper: </strong>{cfg:default_transfer_days_valid} (maks. {cfg:max_transfer_days_valid})</li>
-    <li><i class="fa-li fa fa-caret-right"></i><strong>Antall dager før gjestetilgangen utløper: </strong>{cfg:default_guest_days_valid} (maks. {cfg:max_guest_days_valid})</li>
+    <li><i class="fa-li fa fa-caret-right"></i><strong>Antall dager før overføringen utløper: </strong>{cfg:default_transfer_days_valid} (maks {cfg:max_transfer_days_valid})</li>
+    <li><i class="fa-li fa fa-caret-right"></i><strong>Antall dager før gjesteinvitasjonen utløper: </strong>{cfg:default_guest_days_valid} (maks {cfg:max_guest_days_valid})</li>
 </ul>
 
 <h3>Tekniske detaljer</h3>

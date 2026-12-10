@@ -7,28 +7,28 @@
 // 
 // 
 ?>
-subject: Overføringa er utløpt
+subject: Overføring utgått
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Overføringa di nr. {transfer.id} har gått ut på dato og er ikkje lenger tilgjengeleg for nedlasting ({transfer.link}).
+Overføring nr. {transfer.id} har gått ut og er ikkje lenger tilgjengeleg for nedlasting ({transfer.link}).
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    <a href="{transfer.link}">Overføringa di nr. {transfer.id}</a> har gått ut på dato og er ikkje lenger tilgjengeleg for nedlasting.
+    <a href="{transfer.link}">Overføring nr. {transfer.id}</a> har gått ut og er ikkje lenger tilgjengeleg for nedlasting.
 </p>
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

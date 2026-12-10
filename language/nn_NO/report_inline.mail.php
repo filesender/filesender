@@ -7,15 +7,15 @@
 // 
 // 
 ?>
-subject: Rapport om {target.type} nr. {target.id}
+subject: Rapport om {if:target.type == "Transfer"}overføring{endif}{if:target.type == "File"}fil{endif}{if:target.type == "Recipient"}mottakar{endif} nr. {target.id}
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Her er rapporten om {target.type}:
+Her er rapporten om {if:target.type == "Transfer"}overføringa{endif}{if:target.type == "File"}fila{endif}{if:target.type == "Recipient"}mottakaren{endif}:
 
-{target.type} nummer: {target.id}
+Nummer: {target.id}
 
 {if:target.type == "Transfer"}
 Denne overføringa har {transfer.files} filer med ein samla storleik på {size:transfer.size}.
@@ -31,23 +31,23 @@ Fila heiter {file.path}, har storleiken {size:file.size} og er/var tilgjengeleg 
 Denne mottakaren har e-postadressa {recipient.email} og er/var gyldig til {date:recipient.expires}.
 {endif}
 
-Her er den fullstendige loggen over det som har skjedd med overføringa:
+Her er den fullstendige loggen:
 
 {raw:content.plain}
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Her er rapporten om {target.type}:<br /><br />
+    Her er rapporten om {if:target.type == "Transfer"}overføringa{endif}{if:target.type == "File"}fila{endif}{if:target.type == "Recipient"}mottakaren{endif}:<br /><br />
     
-    {target.type} nummer: {target.id}<br /><br />
+    Nummer: {target.id}<br /><br />
     
     {if:target.type == "Transfer"}
     Denne overføringa har {transfer.files} filer med ein samla storleik på {size:transfer.size}.<br /><br />
@@ -65,7 +65,7 @@ Med venleg helsing,
 </p>
 
 <p>
-    Her er den fullstendige loggen over det som har skjedd med overføringa:
+    Her er den fullstendige loggen:
     <table class="auditlog" rules="rows">
         <thead>
             <th>Dato</th>
@@ -78,5 +78,5 @@ Med venleg helsing,
     </table>
 </p>
 
-<p>Med venleg helsing,<br/>
+<p>Med venleg helsing<br/>
 {cfg:site_name}</p>

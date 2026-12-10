@@ -11,13 +11,13 @@ subject: Daglig overføringsoppsummering
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Under finner du en oppsummering av nedlastinger for din overføring #{transfer.id} (opplastet {date:transfer.created}) :
+Under finner du en oppsummering av nedlastinger for overføring nr. {transfer.id} (opplastet {date:transfer.created}):
 
 {if:events}
 {each:events as event}
-  - Mottaker {event.who} lastet ned {if:event.what == "archive"}arkiv{else}fil {event.what_name}{endif} den {datetime:event.when}
+  - {if:event.who}{event.who}{else}Noen{endif} lastet ned {if:event.what == "archive"}arkivet{else}filen {event.what_name}{endif} den {datetime:event.when}
 {endeach}
 {else}
 Ingen nedlastinger
@@ -25,23 +25,23 @@ Ingen nedlastinger
 
 Flere detaljer er tilgjengelige på {transfer.link}
 
-Med hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Under finner du en oppsummering av nedlastinger for din overføring #{transfer.id} (opplastet {date:transfer.created}) :
+    Under finner du en oppsummering av nedlastinger for overføring nr. {transfer.id} (opplastet {date:transfer.created}):
 </p>
 
 {if:events}
 <ul>
 {each:events as event}
-    <li>Mottaker {event.who} lastet ned {if:event.what == "archive"}arkiv{else}fil {event.what_name}{endif} den {datetime:event.when}</li>
+    <li>{if:event.who}{event.who}{else}Noen{endif} lastet ned {if:event.what == "archive"}arkivet{else}filen {event.what_name}{endif} den {datetime:event.when}</li>
 {endeach}
 </ul>
 {else}
@@ -55,6 +55,6 @@ Med hilsen,
 </p>
 
 <p>
-    Med hilsen,<br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

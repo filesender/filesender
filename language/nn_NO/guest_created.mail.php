@@ -12,7 +12,7 @@ subject: {guest.subject}
 
 {alternative:plain}
 
-Hei,
+Hei
 
 Nedanfor finn du ein invitasjon som gir tilgang til {cfg:site_name}. Du kan bruke han til å laste opp ei gruppe filer og gjere dei tilgjengelege for ei gruppe personar.
 
@@ -20,20 +20,20 @@ Avsendar: {guest.user_email}
 Invitasjonslenkje: {guest.upload_link}
 
 {if:guest.does_not_expire}
-Denne invitasjonen går ikkje ut på dato.
+Denne invitasjonen har ingen utløpsdato.
 {else}
-Invitasjonen er tilgjengeleg til {date:guest.expires}, og blir deretter sletta automatisk.
+Invitasjonen er tilgjengeleg til {date:guest.expires} og vert deretter sletta automatisk.
 {endif}
 
 {if:guest.message}Personleg melding frå {guest.user_email}: {guest.message}{endif}
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
@@ -57,7 +57,7 @@ Med venleg helsing,
         </tr>
         <tr>
 {if:guest.does_not_expire}
-            <td colspan="2">Denne invitasjonen går ikkje ut på dato</td>
+            <td colspan="2">Denne invitasjonen har ingen utløpsdato</td>
 {else}
             <td>Gyldig til</td>
             <td>{date:guest.expires}</td>
@@ -77,6 +77,6 @@ Med venleg helsing,
 {endif}
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

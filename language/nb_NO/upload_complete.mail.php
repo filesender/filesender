@@ -11,7 +11,7 @@ subject: {if:transfer.files>1}Filer{else}Fil{endif} lastet opp
 
 {alternative:plain}
 
-Hei,
+Hei
 
 {if:transfer.files>1}Disse filene er{else}Denne filen er{endif} lastet opp til {cfg:site_name}.
 
@@ -25,13 +25,13 @@ Hei,
 
 Mer informasjon: {transfer.link}
 
-Med vennlig hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
@@ -75,6 +75,6 @@ Med vennlig hilsen,
 </table>
 
 <p>
-    Med vennlig hilsen,<br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

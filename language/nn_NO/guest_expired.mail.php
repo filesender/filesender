@@ -7,28 +7,28 @@
 // 
 // 
 ?>
-subject: Gjesteinvitasjonen er utløpt
+subject: Gjesteinvitasjon utgått
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Ei gjesteinvitasjon frå {guest.user_email} har gått ut på dato.
+Ein gjesteinvitasjon frå {guest.user_email} har gått ut.
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Ei gjesteinvitasjon frå <a href="mailto:{guest.user_email}">{guest.user_email}</a> har gått ut på dato.
+    Ein gjesteinvitasjon frå <a href="mailto:{guest.user_email}">{guest.user_email}</a> har gått ut.
 </p>
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

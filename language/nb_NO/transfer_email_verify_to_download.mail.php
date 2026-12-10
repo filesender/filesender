@@ -20,9 +20,9 @@ subject: {cfg:site_name}: Engangskode for nedlasting
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Noen (trolig du) har bedt om en engangskode for bekreftelse for å laste ned
+Noen (trolig du) har bedt om en engangskode for å laste ned
 en fil som er gjort tilgjengelig for deg via tjenesten {cfg:site_name}.
 Dette er verifikasjonskoden du trenger for å laste ned overføringen:
 
@@ -32,11 +32,11 @@ Dette er verifikasjonskoden du trenger for å laste ned overføringen:
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-Noen (trolig du) har bedt om en engangskode for bekreftelse for å laste ned
+Noen (trolig du) har bedt om en engangskode for å laste ned
 en fil som er gjort tilgjengelig for deg via tjenesten {cfg:site_name}.
 Dette er verifikasjonskoden du trenger for å laste ned overføringen:
 </p>
@@ -45,6 +45,6 @@ Dette er verifikasjonskoden du trenger for å laste ned overføringen:
 </p>
 
 <p>
-    Med vennlig hilsen,<br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

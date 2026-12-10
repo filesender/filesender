@@ -18,15 +18,15 @@
     <li data-feature="nohtml5"><img src="images/html5_none.png" alt="HTML5-opplasting er slått av" /> Du kan laste opp filer på opptil {size:cfg:max_legacy_file_size} kvar og opptil {size:cfg:max_transfer_size} per overføring.</li>
 </ul>
 
-<h3>Opplasting av filer <i>uansett storleik</i> med HTML5</h3>
+<h3>Opplasting av filer <i>i alle storleikar</i> med HTML5</h3>
 <ul class="fa-ul">
-    <li><i class="fa-li fa fa-caret-right"></i>Du kan bruke denne metoden dersom teiknet <img src="images/html5_installed.png" alt="HTML5-opplasting er slått på" /> ovanfor blir vist.</li>
+    <li><i class="fa-li fa fa-caret-right"></i>Du kan bruke denne metoden dersom teiknet <img src="images/html5_installed.png" alt="HTML5-opplasting er slått på" /> ovanfor vert vist.</li>
     <li><i class="fa-li fa fa-caret-right"></i>Bruk ein oppdatert nettlesar som støttar HTML5, den nyaste versjonen av «språket på nettet», for å slå på denne funksjonen.</li>
     <li><i class="fa-li fa fa-caret-right"></i>Oppdaterte versjonar av Firefox og Chrome på Windows, Mac OS X og Linux fungerer.</li>
     <li><i class="fa-li fa fa-caret-right"></i>
-        Du kan <strong>halde fram</strong> med ei avbroten eller avlyst opplasting. For å halde fram med ei opplasting sender du berre <strong>nøyaktig dei same filene</strong> på nytt.
+        Du kan <strong>halde fram</strong> med ei avbroten eller stoppa opplasting. For å halde fram med ei opplasting sender du berre <strong>nøyaktig dei same filene</strong> på nytt.
         Kontroller at filene har <strong>same namn og storleik</strong> som før.
-        Når opplastinga startar, skal framdriftslinja hoppe til staden der opplastinga vart avbroten og halde fram derifrå.
+        Når opplastinga startar, skal framdriftslinja hoppe til staden der opplastinga vart avbroten, og halde fram derifrå.
     </li>
 </ul>
 
@@ -36,7 +36,7 @@
     <li><i class="fa-li fa fa-caret-right"></i>Det er ikkje mogleg å halde fram med opplastingar med denne metoden.</li>
 </ul>
 
-<h3>Nedlasting av filer uansett storleik</h3>
+<h3>Nedlasting av filer i alle storleikar</h3>
 <ul class="fa-ul">
     <li><i class="fa-li fa fa-caret-right"></i>Alle moderne nettlesarar fungerer fint; nedlasting krev ingen særskilde funksjonar.</li>
 </ul>
@@ -47,8 +47,8 @@
     <li><i class="fa-li fa fa-caret-right"></i><strong>Maksimalt tal på filer per overføring: </strong>{cfg:max_transfer_files}</li>
     <li><i class="fa-li fa fa-caret-right"></i><strong>Maksimal storleik per overføring: </strong>{size:cfg:max_transfer_size}</li>
     <li><i class="fa-li fa fa-caret-right"></i><strong>Maksimal filstorleik i nettlesarar utan HTML5: </strong>{size:cfg:max_legacy_file_size}</li>
-    <li><i class="fa-li fa fa-caret-right"></i><strong>Overføringar er gyldige i: </strong>{cfg:default_transfer_days_valid} dagar (maks. {cfg:max_transfer_days_valid})</li>
-    <li><i class="fa-li fa fa-caret-right"></i><strong>Gjesteinvitasjonar er gyldige i: </strong>{cfg:default_guest_days_valid} dagar (maks. {cfg:max_guest_days_valid})</li>
+    <li><i class="fa-li fa fa-caret-right"></i><strong>Overføringar er gyldige i: </strong>{cfg:default_transfer_days_valid} dagar (maks {cfg:max_transfer_days_valid})</li>
+    <li><i class="fa-li fa fa-caret-right"></i><strong>Gjesteinvitasjonar er gyldige i: </strong>{cfg:default_guest_days_valid} dagar (maks {cfg:max_guest_days_valid})</li>
 </ul>
 
 <h3>Tekniske detaljar</h3>

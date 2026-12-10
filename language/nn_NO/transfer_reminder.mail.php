@@ -12,9 +12,9 @@ subject: (påminning) {transfer.subject}
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Dette er ei påminning om at {if:transfer.files>1}desse filene er{else}denne fila er{endif} lasta opp til {cfg:site_name} av {transfer.user_email}, og du har fått løyve til å laste ned {if:transfer.files>1}innhaldet i dei{else}innhaldet i fila{endif}:
+Dette er ei påminning om at {if:transfer.files>1}desse filene er{else}denne fila er{endif} lasta opp til {cfg:site_name} av {transfer.user_email}, og at du har fått løyve til å laste {if:transfer.files>1}dei{else}ho{endif} ned:
 
 {if:transfer.files>1}{each:transfer.files as file}
   - {file.path} ({size:file.size})
@@ -24,7 +24,7 @@ Dette er ei påminning om at {if:transfer.files>1}desse filene er{else}denne fil
 
 Nedlastingslenkje: {recipient.download_link}
 
-Overføringa er tilgjengeleg til {date:transfer.expires}. Etter dette blir ho sletta automatisk.
+Overføringa er tilgjengeleg til {date:transfer.expires}. Etter dette vert ho sletta automatisk.
 
 {if:transfer.message || transfer.subject}
 Personleg melding frå {transfer.user_email}: {transfer.subject}
@@ -32,17 +32,17 @@ Personleg melding frå {transfer.user_email}: {transfer.subject}
 {transfer.message}
 {endif}
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Dette er ei påminning om at {if:transfer.files>1}desse filene er{else}denne fila er{endif} lasta opp til <a href="{cfg:site_url}">{cfg:site_name}</a> av <a href="mailto:{transfer.user_email}">{transfer.user_email}</a>, og du har fått løyve til å laste ned {if:transfer.files>1}innhaldet i dei{else}innhaldet i fila{endif}.
+    Dette er ei påminning om at {if:transfer.files>1}desse filene er{else}denne fila er{endif} lasta opp til <a href="{cfg:site_url}">{cfg:site_name}</a> av <a href="mailto:{transfer.user_email}">{transfer.user_email}</a>, og at du har fått løyve til å laste {if:transfer.files>1}dei{else}ho{endif} ned.
 </p>
 
 <table rules="rows">
@@ -94,6 +94,6 @@ Med venleg helsing,
 {endif}
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

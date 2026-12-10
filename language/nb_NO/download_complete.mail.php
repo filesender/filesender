@@ -11,9 +11,9 @@ subject: Nedlasting fullført
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Din nedlasting av følgende {if:files>1}filer{else}fil{endif} er fullført:
+Nedlastingen av {if:files>1}filene{else}filen{endif} nedenfor er fullført:
 
 {if:files>1}{each:files as file}
   - {file.path} ({size:file.size})
@@ -21,17 +21,17 @@ Din nedlasting av følgende {if:files>1}filer{else}fil{endif} er fullført:
 {files.first().path} ({size:files.first().size})
 {endif}
 
-Med hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Din nedlasting av følgende {if:files>1}filer{else}fil{endif} er fullført:
+    Nedlastingen av {if:files>1}filene{else}filen{endif} nedenfor er fullført:
 </p>
 
 <p>
@@ -47,6 +47,6 @@ Med hilsen,
 </p>
 
 <p>
-    Med hilsen,<br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

@@ -7,26 +7,26 @@
 // 
 // 
 ?>
-subject: Rapport om {target.type} nr. {target.id}
+subject: Rapport om {if:target.type == "Transfer"}overføring{endif}{if:target.type == "File"}fil{endif}{if:target.type == "Recipient"}mottaker{endif} nr. {target.id}
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Rapporten om overføringen nr. {target.id} er vedlagt denne e-posten.
+Rapporten er vedlagt denne e-posten.
 
-Med vennlig hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Rapporten om overføringen nr. {target.id} er vedlagt denne e-posten.
+    Rapporten er vedlagt denne e-posten.
 </p>
 
-<p>Med vennlig hilsen,<br/>
+<p>Med vennlig hilsen<br/>
 {cfg:site_name}</p>

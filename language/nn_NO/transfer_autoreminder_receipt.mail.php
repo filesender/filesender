@@ -11,25 +11,25 @@ subject: Automatiske påminningar er sende for overføring nr. {transfer.id}
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Ei automatisk påminning vart sendt til mottakarane som ikkje lasta ned filer frå overføringa di nr. {transfer.id} på {cfg:site_name} ({transfer.link}):
+Ei automatisk påminning vart sendt til mottakarane som ikkje har lasta ned filer frå overføring nr. {transfer.id} på {cfg:site_name} ({transfer.link}):
 
 {each:recipients as recipient}
   - {recipient.email}
 {endeach}
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Ei automatisk påminning vart sendt til mottakarane som ikkje lasta ned filer frå <a href="{transfer.link}">overføringa nr. {transfer.id}</a> på <a href="{cfg:site_url}">{cfg:site_name}</a>:
+    Ei automatisk påminning vart sendt til mottakarane som ikkje har lasta ned filer frå <a href="{transfer.link}">overføring nr. {transfer.id}</a> på <a href="{cfg:site_url}">{cfg:site_name}</a>:
 </p>
 
 <p>
@@ -41,6 +41,6 @@ Med venleg helsing,
 </p>
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

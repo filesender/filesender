@@ -8,7 +8,6 @@
 // 
 ?>
 subject: Plik(i) usunięto
-subject: (Pliki usunięto) {transfer.subject}
 
 {alternative:plain}
 
@@ -26,11 +25,10 @@ Z Poważaniem,
 </p>
 
 <p>
-  <a href="{transfer.link}">Transfer nr {transfer.id}</a> został usunięty z <a href="{cfg:site_url}">{cfg:site_name}</a> i nie jest już dostępny do pobrania ({transfer.link}).
+    <a href="{transfer.link}">Transfer nr {transfer.id}</a> został usunięty z <a href="{cfg:site_url}">{cfg:site_name}</a> i nie jest już dostępny do pobrania.
 </p>
 
 <p>
     Z Poważaniem,<br />
     {cfg:site_name}
 </p>
-

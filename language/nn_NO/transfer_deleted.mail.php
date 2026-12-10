@@ -7,28 +7,29 @@
 // 
 // 
 ?>
-subject: Filer er ikkje lenger tilgjengelege for nedlasting
+subject: {if:transfer.files>1}Filene er ikkje lenger tilgjengelege{else}Fila er ikkje lenger tilgjengeleg{endif} for nedlasting
+subject: {if:transfer.subject}(filer ikkje lenger tilgjengelege) {transfer.subject}{endif}
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Avsendaren ({transfer.user_email}) har sletta overføringa nr. {transfer.id} frå {cfg:site_name}, og ho er ikkje lenger tilgjengeleg for nedlasting.
+Avsendaren ({transfer.user_email}) har sletta overføring nr. {transfer.id} frå {cfg:site_name}, og ho er ikkje lenger tilgjengeleg for nedlasting.
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Avsendaren (<a href="mailto:{transfer.user_email}">{transfer.user_email}</a>) har sletta overføringa nr. {transfer.id} frå <a href="{cfg:site_url}">{cfg:site_name}</a>, og ho er ikkje lenger tilgjengeleg for nedlasting.
+    Avsendaren (<a href="mailto:{transfer.user_email}">{transfer.user_email}</a>) har sletta overføring nr. {transfer.id} frå <a href="{cfg:site_url}">{cfg:site_name}</a>, og ho er ikkje lenger tilgjengeleg for nedlasting.
 </p>
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

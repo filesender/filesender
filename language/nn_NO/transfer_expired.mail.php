@@ -7,28 +7,29 @@
 // 
 // 
 ?>
-subject: Filer er ikkje lenger tilgjengelege for nedlasting
+subject: {if:transfer.files>1}Filene er ikkje lenger tilgjengelege{else}Fila er ikkje lenger tilgjengeleg{endif} for nedlasting
+subject: {if:transfer.subject}(filer ikkje lenger tilgjengelege) {transfer.subject}{endif}
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Overføringa nr. {transfer.id} har gått ut på dato og er ikkje lenger tilgjengeleg for nedlasting.
+Overføring nr. {transfer.id} har gått ut og er ikkje lenger tilgjengeleg for nedlasting.
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Overføringa nr. {transfer.id} har gått ut på dato og er ikkje lenger tilgjengeleg for nedlasting.
+    Overføring nr. {transfer.id} har gått ut og er ikkje lenger tilgjengeleg for nedlasting.
 </p>
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

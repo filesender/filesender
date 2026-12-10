@@ -7,29 +7,29 @@
 // 
 // 
 ?>
-subject: (påminning) gjesteinvitasjon motteken
+subject: (påminning) Gjesteinvitasjon motteken
 subject: (påminning) {guest.subject}
 
 {alternative:plain}
 
-Hei,
+Hei
 
 Dette er ei påminning. Nedanfor finn du ein invitasjon som gir tilgang til {cfg:site_name}. Du kan bruke han til å laste opp ei gruppe filer og gjere dei tilgjengelege for ei gruppe personar.
 
 Avsendar: {guest.user_email}
 Invitasjonslenkje: {guest.upload_link}
 
-Invitasjonen er tilgjengeleg til {date:guest.expires}, og blir deretter sletta automatisk.
+Invitasjonen er tilgjengeleg til {date:guest.expires} og vert deretter sletta automatisk.
 
 {if:guest.message}Personleg melding frå {guest.user_email}: {guest.message}{endif}
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
@@ -68,6 +68,6 @@ Med venleg helsing,
 {endif}
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>

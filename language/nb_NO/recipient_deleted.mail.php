@@ -11,9 +11,9 @@ subject: Nedlastingstilgang fjernet
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Tilgangen til å laste ned filer fra overføring nr.  {transfer.id} er avsluttet.
+Tilgangen til å laste ned filer fra overføring nr. {transfer.id} er fjernet.
 
 Med vennlig hilsen
 {cfg:site_name}
@@ -21,11 +21,11 @@ Med vennlig hilsen
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Tilgangen til å laste ned filer fra overføring nr.  {transfer.id} er avsluttet.
+    Tilgangen til å laste ned filer fra overføring nr. {transfer.id} er fjernet.
 </p>
 
 <p>

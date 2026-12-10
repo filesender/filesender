@@ -7,9 +7,9 @@
 // 
 // 
 ?>
-<h2>Inviter ein gjestebrukar</h2>
+<h2>Inviter ein gjesteopplastar</h2>
 <p>Du kan sende filer til ein brukar utan konto ved å sende ein invitasjon:
-<li>Skriv inn e-postadressa til gjestebrukaren.</li>
-<li>Skriv inn eit emne og ei melding om nødvendig.</li>
+<li>Skriv inn e-postadressa til gjesteopplastaren.</li>
+<li>Skriv inn eit emne og ei melding om naudsynt.</li>
 <li>Klikk på «Send invitasjon».</li></p>
-<p>Gjestebrukaren får ein e-post med invitasjonslenkja.</p>
+<p>Gjesteopplastaren får ein e-post med invitasjonslenkja.</p>

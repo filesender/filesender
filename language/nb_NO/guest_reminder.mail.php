@@ -7,29 +7,29 @@
 // 
 // 
 ?>
-subject: (påminnelse) gjesteinvitasjon mottatt
+subject: (påminnelse) Gjesteinvitasjon mottatt
 subject: (påminnelse) {guest.subject}
 
 {alternative:plain}
 
-Hei,
+Hei
 
 Dette er en påminnelse. Nedenfor finner du en invitasjon som gir tilgang til {cfg:site_name}. Du kan bruke den til å laste opp en gruppe filer og gjøre dem tilgjengelige for en gruppe personer.
 
 Avsender: {guest.user_email}
 Invitasjonslenke: {guest.upload_link}
 
-Invitasjonen er tilgjengelig til {date:guest.expires}, og blir deretter slettet automatisk.
+Invitasjonen er tilgjengelig til {date:guest.expires} og blir deretter slettet automatisk.
 
 {if:guest.message}Personlig melding fra {guest.user_email}: {guest.message}{endif}
 
-Med vennlig hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
@@ -68,6 +68,6 @@ Med vennlig hilsen,
 {endif}
 
 <p>
-    Med vennlig hilsen,<br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

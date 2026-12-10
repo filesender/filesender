@@ -7,28 +7,29 @@
 // 
 // 
 ?>
-subject: Fil(er) ikke lengre tilgjengelig for nedlasting
+subject: {if:transfer.files>1}Filene er ikke lenger tilgjengelige{else}Filen er ikke lenger tilgjengelig{endif} for nedlasting
+subject: {if:transfer.subject}(filer ikke lenger tilgjengelige) {transfer.subject}{endif}
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Filoverføring #{transfer.id} er utløpt og er ikke lengre tilgjengelig for nedlasting.
+Overføring nr. {transfer.id} er utløpt og er ikke lenger tilgjengelig for nedlasting.
 
-Med hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    Filoverføring #{transfer.id} er utløpt og er ikke lengre tilgjengelig for nedlasting.
+    Overføring nr. {transfer.id} er utløpt og er ikke lenger tilgjengelig for nedlasting.
 </p>
 
 <p>
-    Med hilsen,<br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

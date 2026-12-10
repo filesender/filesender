@@ -7,29 +7,29 @@
 // 
 // 
 ?>
-subject: automatiske påminnelser sendt for overføring nr. {transfer.id}
+subject: Automatiske påminnelser sendt for overføring nr. {transfer.id}
 
 {alternative:plain}
 
-Hei,
+Hei
 
-En automatisk påminnelse ble sendt til mottakerne som ikke lastet ned filer fra overføringen din nr. {transfer.id} på {cfg:site_name} ({transfer.link}):
+En automatisk påminnelse ble sendt til mottakerne som ikke har lastet ned filer fra overføring nr. {transfer.id} på {cfg:site_name} ({transfer.link}):
 
 {each:recipients as recipient}
   - {recipient.email}
 {endeach}
 
-Med vennlig hilsen,
+Med vennlig hilsen
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-    En automatisk påminnelse ble sendt til mottakerne som ikke lastet ned filer fra <a href="{transfer.link}">overføringen nr. {transfer.id}</a> på <a href="{cfg:site_url}">{cfg:site_name}</a>:
+    En automatisk påminnelse ble sendt til mottakerne som ikke har lastet ned filer fra <a href="{transfer.link}">overføring nr. {transfer.id}</a> på <a href="{cfg:site_url}">{cfg:site_name}</a>:
 </p>
 
 <p>
@@ -41,6 +41,6 @@ Med vennlig hilsen,
 </p>
 
 <p>
-    Med vennlig hilsen,<br />
+    Med vennlig hilsen<br />
     {cfg:site_name}
 </p>

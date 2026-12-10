@@ -7,7 +7,11 @@
 // 
 // 
 ?>
-subject: (recordatorio) Fichero/s disponible/s para descargar {transfer.subject}
+subject: transfer.files>1}
+Subject: (recordatorio) Ficheros disponibles para descargar {transfer.subject}
+{else}
+Subject: (recordatorio) Fichero disponible para descargar {transfer.subject}
+{endif}
 
 {alternative:plain}
 

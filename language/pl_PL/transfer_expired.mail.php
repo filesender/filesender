@@ -8,7 +8,6 @@
 // 
 ?>
 subject: Plik(i) nie są już dostępne do pobrania
-subject: (Pliki nie są już dostępne do pobrania) {transfer.subject}
 
 {alternative:plain}
 

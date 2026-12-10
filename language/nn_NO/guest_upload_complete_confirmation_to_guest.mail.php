@@ -7,30 +7,30 @@
 // 
 // 
 ?>
-subject: Gjest fullførte opplastinga
+subject: Opplastinga di er fullført
 
 {alternative:plain}
 
-Hei,
+Hei
 
-Gjesten nedanfor har lasta opp filer med gjesteinvitasjonen:
+Du har lasta opp filer med denne gjesteinvitasjonen:
 
-Gjest: {guest.email}
+E-postadressa di: {guest.email}
 Invitasjonslenkje: {cfg:site_url}?s=upload&vid={guest.token}
 
-Invitasjonen er tilgjengeleg til {date:guest.expires}, og blir deretter sletta automatisk.
+Invitasjonen er tilgjengeleg til {date:guest.expires} og vert deretter sletta automatisk.
 
-Med venleg helsing,
+Med venleg helsing
 {cfg:site_name}
 
 {alternative:html}
 
 <p>
-    Hei,
+    Hei
 </p>
 
 <p>
-Gjesten nedanfor har lasta opp filer med gjesteinvitasjonen:
+Du har lasta opp filer med denne gjesteinvitasjonen:
 </p>
 
 <table rules="rows">
@@ -41,7 +41,7 @@ Gjesten nedanfor har lasta opp filer med gjesteinvitasjonen:
     </thead>
     <tbody>
         <tr>
-            <td>Gjest</td>
+            <td>E-postadressa di</td>
             <td><a href="mailto:{guest.email}">{guest.email}</a></td>
         </tr>
         <tr>
@@ -56,7 +56,6 @@ Gjesten nedanfor har lasta opp filer med gjesteinvitasjonen:
 </table>
 
 <p>
-    Med venleg helsing,<br />
+    Med venleg helsing<br />
     {cfg:site_name}
 </p>
-',
