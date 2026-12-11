@@ -1362,7 +1362,28 @@ class RestEndpointTransfer extends RestEndpoint
 
         // Need to make the transfer available (sends email to recipients) ?
         if ($data->complete) {
-            $transfer->uploadCompleted();
+            try {
+                $transfer->uploadCompleted();
+            } catch (TransferFilesIncompleteException $e) {
+                // The per file completion PUTs are separate requests and the
+                // client cannot know that they all landed before it asks for
+                // this one. Answering 500 told the client that the request was
+                // broken, so it never tried again and the transfer sat in
+                // 'uploading' until the cleanup cron deleted it. 409 says the
+                // request conflicts with the current state of the transfer and
+                // may be repeated once the files are complete.
+                $pending = array();
+                foreach ($transfer->files as $file) {
+                    if (!$file->upload_end) {
+                        $pending[] = (int)$file->id;
+                    }
+                }
+
+                throw new RestException('transfer_files_incomplete', 409, array(
+                    'transfer' => (int)$transfer->id,
+                    'pending_files' => $pending,
+                ));
+            }
         }
 
         // record download start and end for Auditlog (file_forwarding_enabled only)
