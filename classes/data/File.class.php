@@ -584,7 +584,25 @@ class File extends DBObject
 
         return $res;
     }
-    
+
+    public function getHashOfHashes()
+    {
+        $file = $this;
+
+        $sz = $file->transfer->chunk_size;
+        if( $file->is_encrypted ) {
+            $sz = $file->transfer->crypted_chunk_size;
+        }
+
+        $s = '';
+        $digests = FileChunkDigest::fromFile($file);
+        foreach ($digests as $o) {
+            $s .= $o->digest . "\n";
+        }
+        $h = @\hash("sha256", $s );
+        $ret = "$sz,$h";
+        return $ret;
+    }
     /**
      * Store a chunk from PUT input to an offset in the file
      *
