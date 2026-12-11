@@ -242,6 +242,7 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [terasender_worker_count](#terasender_worker_count)
 * [terasender_start_mode](#terasender_start_mode)
 * [terasender_worker_max_chunk_retries](#terasender_worker_max_chunk_retries)
+* [terasender_worker_stall_seconds](#terasender_worker_stall_seconds)
 * [stalling_detection](#stalling_detection)
 
 ## TeraReceiver (download module)
@@ -2657,6 +2658,15 @@ This is only for old, existing transfers which have no roundtriptoken set.
 * __1.x name:__
 * __comment:__ when looking for a file to put a worker on in multiple mode we look at file which has compbination of least worker and least progress.  Try to put available worker on file that is the slowest.  In multiple-mode we try to make all files progress at about the same speed.
 
+
+### terasender_worker_stall_seconds
+
+* __description:__ A chunk upload that reports neither progress nor an error leaves the transfer waiting until `terasender_worker_xhr_timeout`, which is an hour by default. This is the number of seconds without any progress after which the request is aborted and the chunk is sent again, using the same retries as any other failed attempt. The retry count is `terasender_worker_max_chunk_retries`.
+* __mandatory:__ no
+* __type:__ int
+* __default:__ 60
+* __available:__ since version 3.17
+* __comment:__ Set to 0 to disable. Values below 30 risk aborting a chunk on a slow but working connection, since browsers may only report progress every few seconds when a single request is active.
 
 ### terasender_worker_max_chunk_retries
 

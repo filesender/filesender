@@ -147,6 +147,7 @@ $default = array(
     'terasender_worker_max_count' => 30,
     'terasender_worker_max_chunk_retries' => 20,
     'terasender_worker_xhr_timeout' => 3600000, // in ms, 1 hour for a chunk to complete by default.
+    'terasender_worker_stall_seconds' => 60, // a chunk that reports no progress for this long is aborted and sent again; 0 disables
     'terasender_worker_start_must_complete_within_ms' => 180000, // in ms, 3 minutes by default.
     'stalling_detection' => false,
 

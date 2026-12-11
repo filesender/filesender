@@ -311,9 +311,31 @@ var terasender_worker = {
         var xhr = this.createXhr();
 
         var worker = this;
-        
+
+        // A chunk that sends neither progress nor an error leaves the transfer
+        // hanging until the xhr timeout, which is an hour by default. Follow the
+        // last sign of life and abort the request so the retry path runs.
+        this.clearWatchdog();
+        this.last_progress = Date.now();
+
+        var stall_seconds = window.filesender.config.terasender_worker_stall_seconds;
+        if (stall_seconds > 0) {
+            var stall_ms = stall_seconds * 1000;
+            var tick_ms = Math.max(1000, Math.min(5000, Math.floor(stall_ms / 4)));
+            this.watchdog = window.setInterval(function() {
+                if (Date.now() - worker.last_progress < stall_ms) {
+                    return;
+                }
+                worker.clearWatchdog();
+                worker.log('chunk at offset ' + worker.job.chunk.start + ' sent no progress for '
+                           + stall_seconds + 's, aborting it so it can be sent again');
+                xhr.abort();
+            }, tick_ms);
+        }
+
         if((typeof xhr.upload != 'unknown') && xhr.upload) xhr.upload.onprogress = function(e) { //IE11 seems to skip this only in workers
             if(!e.lengthComputable) return;
+            worker.last_progress = Date.now();
             worker.reportProgress(e.loaded, e.total);
         };
         
@@ -483,6 +505,8 @@ var terasender_worker = {
     uploadRequestChange: function(xhr){
         if(xhr.readyState != 4) return; // Not a progress update
 
+        this.clearWatchdog();
+
         var status = xhr.status;
 
         // call testing mutilation function if set
@@ -586,17 +610,52 @@ var terasender_worker = {
     },
     
     /**
+     * Stop the stall watchdog if one is running
+     */
+    clearWatchdog: function() {
+        if (this.watchdog) {
+            window.clearInterval(this.watchdog);
+            this.watchdog = null;
+        }
+    },
+
+    /**
+     * Send the current chunk again, up to the configured number of attempts
+     *
+     * @param string reason logged so an operator can see why it happened
+     */
+    retryChunk: function(reason) {
+        var worker = this;
+
+        this.send_attempts++;
+
+        if (this.send_attempts < window.filesender.config.terasender_worker_max_chunk_retries) {
+            this.log('chunk attempt ' + this.send_attempts + ' at offset ' + this.job.chunk.start + ' after ' + reason);
+            window.setTimeout(function() {
+                worker.executeJob(worker.job);
+            }, 1000);
+            return;
+        }
+
+        // Let the manager know something has really hit the fan
+        this.log('giving up on chunk at offset ' + this.job.chunk.start + ' after ' + reason);
+        this.sendCommand('jobFailed', this.job);
+    },
+
+    /**
      * Timeout callback
      */
     timeout: function() {
+        this.clearWatchdog();
+
         if(this.maintenance) { // If under maintenance retrigger job after a while
             var worker = this;
             this.maintenance = setTimeout(function() {
                 worker.executeJob();
             }, 60 * 1000);
         }
-        
-        this.error({message: 'chunk_upload_timeout', details: {job: this.job}});
+
+        this.retryChunk('chunk_upload_timeout');
     },
     
     /**
@@ -615,6 +674,7 @@ var terasender_worker = {
      * @param string details
      */
     error: function(error) {
+        this.clearWatchdog();
         this.sendCommand('error', error);
     },
     
