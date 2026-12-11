@@ -1,5 +1,9 @@
 OpenPGP
 PGP
+a_new_guest_email
+a_new_guest_email_tip
+a_new_guest_link
+a_new_guest_link_tip
 a_transfer_link
 a_transfer_link_tip
 about
@@ -107,6 +111,7 @@ change_password
 choose_files
 choose_files_forced_email
 choose_files_forced_get_a_link
+choose_guest_invite
 clear_all
 clear_api_secret
 clear_client_logs
@@ -219,6 +224,8 @@ download_error_abort
 download_file
 download_files
 download_invalid_range
+download_limit
+download_limit_hint
 download_link
 download_missing_files_ids
 download_missing_token
@@ -396,6 +403,7 @@ guest_upload_complete_confirmation_to_guest
 guest_upload_default_expire_is_guest_expire
 guest_upload_expire_read_only
 guest_upload_start
+guest_vouchers_get_a_link
 guest_vouchers_sent
 guests
 guests_page
