@@ -153,6 +153,11 @@ class File extends DBObject
             'null'    => false,
         ),
         
+        'have_chunk_digests' => array(
+            'type' => 'bool',
+            'default' => false
+        ),
+        
     );
 
     protected static $secondaryIndexMap = array(
@@ -211,6 +216,7 @@ class File extends DBObject
     protected $storage_path = null;
     protected $forward_id = null;
     protected $download_count = 0;
+    protected $have_chunk_digests = false;
    
     /**
      * Related objects cache
@@ -493,6 +499,39 @@ class File extends DBObject
         }
         return $files;
     }
+
+    public function writeChunkDigest($chunk, $offset, $len, $chunkDigest = null, $chunkdigestnameid = 0 )
+    {
+        if( $chunkDigest ) {
+            if( !$this->have_chunk_digests ) {
+                $s = DBI::prepare(
+                    'UPDATE '.File::getDBTable().' SET have_chunk_digests = :v '
+                                   .'WHERE id = :id '
+                );
+                $s->execute(array(
+                    ':v' => true,
+                    ':id' => $this->transfer->id,
+                ));
+                $this->have_chunk_digests = true;
+            }
+        }
+
+        //
+        // if we have a digest for this chunk make sure we have information
+        // about how that digest was created.
+        //
+        if( $chunkDigest && !$chunkdigestnameid ) {
+           throw new RestChunkDigestSanityCheckFailedException(
+                'chunk_digest_name_id',
+                $chunkdigestnameid,
+                DBConstantChunkDigestName::SHA256 );
+            
+        }
+        
+        if( $chunkDigest ) {
+            $obj = FileChunkDigest::create( $this, $offset, $len, $chunkDigest, $chunkdigestnameid );
+        }        
+    }
     
     /**
      * Store a chunk at offset
@@ -601,6 +640,54 @@ class File extends DBObject
         if ($this->upload_end) {
             return true;
         } // Already completed
+
+        $file = $this;
+        //
+        // If the admin wants digests then make sure we have them
+        //
+        if( !$this->transfer->is_encrypted && FileChunkDigest::enabled()) {
+
+            //
+            // Check the $chunkoffsetsum for all chunks to make sure we have
+            // a digest for every chunk.
+            //
+            $digests = FileChunkDigest::fromFile($this);
+            Logger::error("AAA digests " . print_r($digests,true));
+            
+            $chunkoffsetsum = 0;
+            $chunklengthsum = 0;
+            $chunksize  = 0;
+            $chunkcount = 0;
+            foreach ($digests as $o) {
+                $chunkoffsetsum += $o->chunkoffset;
+                $chunklengthsum += $o->chunklength;
+                if( !$chunksize ) {
+                    $chunksize = $o->chunkoffset;
+                }
+                $chunksize = min( $chunksize, $o->chunkoffset );
+                $chunkcount++;
+            }
+
+            $expected = $file->size;
+            if( !($chunklengthsum == $file->size)) {
+                Logger::error(" File::complete(chunk digests) have bad chunk length sum. chunkoffsetsum: $chunkoffsetsum  chunksize: $chunksize  chunkcount: $chunkcount" );
+                throw new FileIntegrityCheckFailedException($file, "When verifying that all chunks have digest information an issue was found. Expected $expected but found $chunklengthsum");
+            }
+            //
+            // This can be expensive to do but is an option for testing or personal choice.
+            //
+            if(Utilities::isTrue(Config::get('file_chunk_digest_verify_on_file_upload_complete'))) {
+
+                foreach ($digests as $o) {
+                    $chunk = $this->readChunk( $o->chunkoffset, $o->chunklength );
+                    $chunkHash = @\hash("sha256", $chunk );
+                    if( $chunkHash != $o->digest ) {
+                        throw new FileIntegrityCheckFailedException($file, "Chunk digest verification failed! $fileid $fileid $chunkoffset $chunkoffset Expected ".$o->digest." but found $chunkHash");
+                    }
+                }
+            }
+        }
+
         
         $r = Storage::completeFile($this);
         
@@ -668,6 +755,7 @@ class File extends DBObject
           , 'storage_class_name', 'iv', 'aead', 'have_avresults', 'storage_path'
           , 'forward_id'
           , 'download_count'
+          , 'have_chunk_digests'
         ))) {
             return $this->$property;
         }
@@ -785,6 +873,8 @@ class File extends DBObject
             $this->aead = $value;
         } elseif ($property == 'have_avresults') {
             $this->have_avresults = $value;
+        } elseif ($property == 'have_chunk_digests') {
+            $this->have_chunk_digests = $value;
         } elseif ($property == 'storage_path') {
             $this->storage_path = $value;
         } elseif (Utilities::isTrue(Config::get('file_forwarding_enabled'))) {

@@ -489,7 +489,7 @@ class DBObject
         } else {
             // Normal save
             
-            if ($this->id) {
+            if (property_exists($this, 'id') && $this->id) {
                 // Update record if object was loaded from existing one
                 $this->updateRecord($this->toDBData(), 'id');
             } else {
