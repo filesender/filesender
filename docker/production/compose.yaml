@@ -1,0 +1,84 @@
+# FileSender in production.
+#
+#   cp .env.example .env   and fill it in
+#   docker compose up -d --build
+#
+# TLS terminates in front of this stack. The app is reachable on port 8080 of
+# the host, the database has no published port at all.
+name: filesender
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        FILESENDER_VERSION: ${FILESENDER_VERSION:-3.16}
+    image: filesender:${FILESENDER_VERSION:-3.16}
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    volumes:
+      - files:/opt/filesender/files
+      - logs:/var/log
+      - ./config-extra.php:/opt/filesender/config-extra.php:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    stop_grace_period: 30s
+
+  cron:
+    image: filesender:${FILESENDER_VERSION:-3.16}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      RUN_DB_UPGRADE: "0"
+    depends_on:
+      app:
+        condition: service_started
+      db:
+        condition: service_healthy
+    volumes:
+      - files:/opt/filesender/files
+      - logs:/var/log
+      - ./config-extra.php:/opt/filesender/config-extra.php:ro
+    entrypoint: ["/usr/local/bin/entrypoint.sh"]
+    command:
+      - /bin/sh
+      - -c
+      - 'while true; do php -q /opt/filesender/scripts/task/cron.php; sleep ${CRON_INTERVAL:-300}; done'
+    healthcheck:
+      # The image check asks the web server for an answer, and this service does
+      # not run one, so it would report unhealthy forever and hold up `compose
+      # up --wait`. The loop is its own supervisor: cron.php exits, the loop
+      # runs it again, and a container that cannot start at all is restarted by
+      # compose. Cron progress belongs in the logs, not in a health status.
+      disable: true
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-filesender}
+      MARIADB_USER: ${DB_USERNAME:-filesender}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env}
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  files:
+  logs:
+  db:

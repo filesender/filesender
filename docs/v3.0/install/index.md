@@ -120,6 +120,19 @@ composer --version
 The last command prints a version number. The installer downloads the
 current composer release from getcomposer.org.
 
+## Running FileSender in containers
+
+There is a small compose stack in `docker/production` for deployments that run
+FileSender in containers rather than installing it on the host. It starts nginx
+and php-fpm, a cron container and a MariaDB, renders the configuration from an
+`.env` file, and documents backups and upgrades.
+
+`docker/surf` is a deployment example from SURF and is not meant to be run as
+it is. Use `docker/production` if you want a stack to operate.
+
+See [docker/production/README.md](https://github.com/filesender/filesender/tree/development3/docker/production)
+for the quick start and the settings that are passed through the environment.
+
 ## Installing from source archives
 
 Download the source archive into a directory, for example ~/src. Lets
