@@ -2739,7 +2739,7 @@ This is only for old, existing transfers which have no roundtriptoken set.
 
 ### auth_sp_type
 
-* __description:__ which authentication library to use.  saml=SimpleSAMLphp, shibboleth=shibboleth, fake uses a local file.  Do not use the fakesp in production!
+* __description:__ which authentication library to use.  saml=SimpleSAMLphp, oidc=OpenIDConnectClient, shibboleth=shibboleth, fake uses a local file. Do not use the fakesp in production!
 * __mandatory:__ no
 * __type:__ string, keyword
 * __permissible values:__ "saml", "shibboleth", "fake"
