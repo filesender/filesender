@@ -67,7 +67,9 @@ if( $verbose ) {
 
 
 if(!array_key_exists("HTTP_HOST",$_SERVER)) {
-    if( !Config::get("site_hostname")) {
+    // init_cli.php fills this from site_hostname or the host in site_url. If
+    // neither carries a host there is nothing sensible to build links from.
+    if( !Config::get("site_hostname") && !parse_url(Config::get('site_url'), PHP_URL_HOST)) {
         echo "*** WARNING ***\n";
         echo "*** WARNING ***\n";
         echo "*** WARNING ***\n";
