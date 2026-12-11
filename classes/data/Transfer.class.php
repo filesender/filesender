@@ -337,7 +337,22 @@ class Transfer extends DBObject
         ),
         'downloads' => array(
             'download_count' => array()
-        )
+        ),
+        // This would have been nicer as a functional index but there
+        // is no support in FileSender ORM for those yet.
+        //
+        // f(status='available'
+        //      AND download_limit > 0
+        //      AND download_count >= download_limit
+        //  )
+        //
+        // EXPLAIN shows this index moves from seq scan to index scan on
+        // only 300ish tuples in a dev test db.
+        'downloads_limit' => array(
+            'status' => array(),
+            'download_limit' => array(),
+            'download_count' => array()
+        ),
     );
 
     /**
