@@ -370,6 +370,19 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [exception_skip_logging](#exception_skip_logging)
 * [auditlog_must_be_n_days_longer_than_max_transfer_days_valid](#auditlog_must_be_n_days_longer_than_max_transfer_days_valid)
 
+## Health and metrics
+
+* [status_endpoint_enabled](#status_endpoint_enabled)
+
+### status_endpoint_enabled
+
+* __description:__ Enables `/status.php`, an endpoint that answers whether the instance can serve requests, for monitoring systems and container healthchecks.
+* __mandatory:__ no
+* __type:__ bool
+* __default:__ true
+* __available:__ since version 3.17
+* __comment:__ `GET /status.php` returns JSON with the version, whether the database answers and the storage figures, and answers 200 or 503 accordingly. `GET /status.php?format=prometheus` returns the same information in the Prometheus text format. The endpoint does not start a session and does not redirect to https, so a probe inside a container or behind a TLS terminator can use it directly. It is public by design; an installation that does not want the version and storage figures visible can turn it off.
+
 ## Webservices API
 
 * [auth_remote_application_enabled](#auth_remote_application_enabled)
