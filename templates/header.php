@@ -37,3 +37,4 @@ $headerclass = "header";
         <meta name="auth" content="noindex, nofollow" />
     </head>
     <body data-security-token="<?php echo Utilities::getSecurityToken() ?>" data-auth-type="<?php echo Auth::type() ?>">
+        <a class="fs-skip-link" href="#main-content">{tr:skip_to_content}</a>

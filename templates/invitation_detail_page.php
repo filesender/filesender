@@ -53,7 +53,7 @@ if( $found ) {
         <div class="row">
             <div class="col">
                 <div class="fs-invitation-detail__header">
-                    <a id='fs-back-link' class="fs-link fs-link--circle">
+                    <a id='fs-back-link' class="fs-link fs-link--circle" role="button" tabindex="0" aria-label="{tr:back}">
                         <i class='fa fa-angle-left'></i>
                     </a>
                     <h1>{tr:invitation_details}</h1>

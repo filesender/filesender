@@ -200,7 +200,7 @@ use ( $new_guests_can_only_send_to_creator,
         <div class="row">
             <div class="col">
                 <div class="fs-new-invitation__header">
-                    <a id='fs-back-link' class="fs-link fs-link--circle">
+                    <a id='fs-back-link' class="fs-link fs-link--circle" role="button" tabindex="0" aria-label="{tr:back}">
                         <i class='fa fa-angle-left'></i>
                     </a>
                     <h1>{tr:new_invitation}</h1>
@@ -350,11 +350,11 @@ use ( $new_guests_can_only_send_to_creator,
                                     </div>
 
                                     <div class="fs-collapse">
-                                        <button type="button" class="fs-button fs-collapse__open">
+                                        <button type="button" class="fs-button fs-collapse__open" aria-expanded="false">
                                             <i class="fa fa-chevron-down"></i>
                                             <span>{tr:show_advanced_settings}</span>
                                         </button>
-                                        <button type="button" class="fs-button fs-collapse__close">
+                                        <button type="button" class="fs-button fs-collapse__close" aria-expanded="true">
                                             <i class="fa fa-chevron-up"></i>
                                             <span>{tr:hide_advanced_settings}</span>
                                         </button>
