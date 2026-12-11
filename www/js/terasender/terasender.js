@@ -304,6 +304,7 @@ window.filesender.terasender = {
             // would stall with an incomplete file (issue #2893).
             this.jobAllocationLocked = false;
         }
+        return false;
     },
     
     /**
