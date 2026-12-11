@@ -554,7 +554,8 @@ $default = array(
 
     'guest_can_be_made_to_link' => false,
     'guest_invite_using_get_a_link_email_placeholder' => 'filesender-guest-get-a-link@localhost.localdomain',
-    
+
+    'client_calculate_sha256' => false,
     
     'guest_options' => array(
         'email_upload_started' => array(

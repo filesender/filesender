@@ -475,7 +475,6 @@ class Config
             }
         }
 
-        self::$parameters['client_calculate_sha256'] = false;
         if (Config::isTrue('storage_filesystem_hash_check')) {
             if(Config::isTrue('performance_allow_direct_copy_from_put_to_disk')) {
                 self::$parameters['client_calculate_sha256'] = true;
