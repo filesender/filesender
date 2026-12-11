@@ -26,6 +26,15 @@ Agreed solution: introduce a configuration parameter session_cookie_path. When u
 
 If you have a real authentication setup then skip this section.
 
+Since SimpleSAMLphp 2.x an SP cannot call a non-SAML authentication
+source such as `sqlauth` or `authcrypt` directly. That worked with 1.x
+and now fails with `Authsource must be of type saml:SP`. The setup below
+therefore uses a local IdP: FileSender logs in against an SP, that SP
+talks to an IdP hosted by the same SimpleSAMLphp installation, and the
+IdP uses the authentication source that holds the local users. It looks
+heavier than it is, and it is the supported way to run without an
+external IdP.
+
 Some smaller installations do not have access to a SAML server and
 might like to authenticate without setting one up. To have some static
 users and passwords to test things out with you can use the below commands.
@@ -171,10 +180,68 @@ You will also have to edit your config/config.php file in your FileSender instal
 to include the below configuration directives.
 
 ```
-$config['auth_sp_saml_authentication_source'] ="example-sp";
+$config['auth_sp_saml_authentication_source'] = 'example-sp';
 $config['auth_sp_saml_email_attribute'] = 'email';
 $config['auth_sp_saml_uid_attribute'] = 'edupersontargetedid';
 ```
+
+`auth_sp_saml_uid_attribute` must match the attribute the IdP sends; it
+is the stable identifier FileSender uses for the account. Attribute
+names are lower case here because SimpleSAMLphp lower cases them, so a
+`eduPersonTargetedID` in the metadata is `edupersontargetedid` in this
+config.
+
+For users kept in the FileSender database, as described in the next
+section, add:
+
+```
+$config['using_local_saml_dbauth'] = 1;
+```
+
+### Users stored in the FileSender database
+
+Instead of the static list in `authsources.php` the local IdP can read
+users from the `Authentications` table that FileSender uses itself. This
+is the better option once there is more than a handful of accounts,
+because users can then be created in the admin interface and can change
+their own password.
+
+Add an authentication source to `config/authsources.php`:
+
+```
+'local-auth' => [
+    'sqlauth:PasswordVerify',
+    'dsn' => 'pgsql:host=localhost;port=5432;dbname=filesender',
+    'username' => 'filesender',
+    'password' => 'secret',
+    'query' => 'select saml_user_identification_uid as uid, saml_user_identification_uid as email, passwordhash, created, saml_user_identification_uid as eduPersonTargetedID from Authentications where saml_user_identification_uid = :username',
+],
+ ```
+ 
+and let the hosted IdP use it with `'auth' => 'local-auth'` in
+`metadata/saml20-idp-hosted.php`, replacing `example-userpass`.
+
+Three things go wrong regularly:
+
+- For MySQL or MariaDB the query is the same, only the `dsn` changes.
+- Do not select a literal `'uid'` as `eduPersonTargetedID`. FileSender
+  stores the value it receives as the account identifier, so a constant
+  gives every user the same identifier and creates a row called `uid` in
+  `Authentications`.
+- Keep `eduPersonTargetedID` in the SQL and `edupersontargetedid` in the
+  FileSender config. The two are the same attribute in different cases.
+
+The password is stored as an argon2id hash in `passwordhash`, in the
+format `bin/pwgen.php` produces. With `using_local_saml_dbauth` enabled
+FileSender writes that column itself, which is what enables the "create
+user" form in the admin section and the "change password" button for
+users.
+
+If you would rather not assemble the SP and IdP by hand there is
+[sspsmall](https://github.com/monkeyiq/sspsmall), which sets up a local
+IdP in front of a small database. It is a separate project, not part of
+FileSender and not supported by it.
+
 
 `auth_sp_saml_uid_attribute` is the stable identifier FileSender uses for the
 account, so it has to name an attribute the IdP really sends. Attribute names
@@ -197,3 +264,17 @@ facebook.
 
 FileSize inconsistency:
 - check filesize on server and compare to filesize on client!
+
+Local authentication:
+- `Authsource must be of type saml:SP`: the SP is configured with
+  something that is not a `saml:SP`. With SimpleSAMLphp 2.x use the SP to
+  IdP chain described above.
+- `AuthSPMissingAttributeException` for `eduPersonTargetedID`: the IdP
+  does not send the attribute named in `auth_sp_saml_uid_attribute`, or
+  the name differs in case. Look at the attributes in the SimpleSAMLphp
+  admin module under the test tab.
+- A row called `uid` appears in `Authentications`: the query returns a
+  constant as `eduPersonTargetedID` instead of the user identifier.
+- Login works on the test tab of SimpleSAMLphp but not in FileSender: the
+  metadata of the SP is missing, or the entity ID differs between
+  `authsources.php` and the metadata.
