@@ -154,6 +154,7 @@ $default = array(
     'terasender_worker_max_chunk_retries' => 20,
     'terasender_worker_xhr_timeout' => 3600000, // in ms, 1 hour for a chunk to complete by default.
     'terasender_worker_start_must_complete_within_ms' => 180000, // in ms, 3 minutes by default.
+    'terasender_worker_progress_timeout' => 300000, // in ms, 5 minutes without progress from a worker before its chunk job is re-allocated (issue #2893).
     'stalling_detection' => false,
 
     'crypto_pbkdf2_dialog_enabled' => true,          // display a dialog after delay_to_show_dialog ms
