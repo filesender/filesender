@@ -288,6 +288,18 @@ $formatFileSizeForDisplayQ = function( $filesz ) use ($hasEncryptedMetadata)
                                                 <?php if($file->have_chunk_digests && FileChunkDigest::enabled()) { ?>
                                                     <span class="digest" title="<?php echo Template::Q($file->getHashOfHashes()) ?>">
                                                         &nbsp;ChunkedSha256</span>
+                                                    <span class="digests" hidden >
+                                                        <?php
+                                                        $digests = FileChunkDigest::fromFile($file);
+                                                        foreach ($digests as $o) {
+                                                            $chunknumber = $o->chunknumber;
+                                                            $digest = Template::Q($o->digest);
+                                                            ?>
+<span class="digest" data-chunknumber="<?= $chunknumber ?>" ><?= $digest ?></span>
+                                                            <?php 
+                                                        }
+                                                        ?>
+                                                    </span>
                                                 <?php } ?>
                                                 <span class="downloadprogress"></span>
                                                 <span class="remove stage1">
