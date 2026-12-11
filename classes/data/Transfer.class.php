@@ -819,6 +819,51 @@ class Transfer extends DBObject
     }
     
     /**
+     * Get transfers that hold every byte but never became available
+     *
+     * The transfer level completion is a separate request from the per file
+     * completions, and the client may send it before the last of them has
+     * landed. Those transfers stay in an uploading state although all their
+     * files are complete, and without this the cleanup cron would delete them.
+     *
+     * @return array of Transfer
+     */
+    public static function allPendingCompletion()
+    {
+        $grace = Config::get('upload_completion_grace');
+        if (is_null($grace) || $grace < 0) {
+            return array();
+        }
+
+        $s = DBI::prepare(
+            'SELECT t.id FROM '.self::getDBTable().' t'
+            .' WHERE t.status IN (:uploading, :started)'
+            .' AND t.last_chunk_time IS NOT NULL'
+            .' AND t.last_chunk_time < :cutoff'
+            .' AND EXISTS (SELECT 1 FROM '.File::getDBTable().' f WHERE f.transfer_id = t.id)'
+            .' AND NOT EXISTS (SELECT 1 FROM '.File::getDBTable().' f'
+            .'   WHERE f.transfer_id = t.id'
+            .'   AND (f.upload_end IS NULL OR f.upload_end < :epoch))'
+        );
+        $s->execute(array(
+            ':uploading' => TransferStatuses::UPLOADING,
+            ':started' => TransferStatuses::STARTED,
+            ':cutoff' => date('Y-m-d H:i:s', time() - $grace),
+            // upload_end is written as a timestamp and a zero value lands on
+            // the epoch in some timezones, so treat anything before 1970-01-02
+            // as not complete.
+            ':epoch' => '1970-01-02 00:00:00',
+        ));
+
+        $transfers = array();
+        foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $id) {
+            $transfers[] = self::fromId($id);
+        }
+
+        return $transfers;
+    }
+
+    /**
      * Get failed transfers
      *
      * @return array of Transfer

@@ -124,6 +124,19 @@ foreach(Transfer::allExpired() as $transfer) {
     }
 }
 
+// Make transfers available that hold every byte but never got marked complete.
+// Their completion request lost the race against the last per file completion,
+// and without this they would only be deleted by the failed transfer cleanup.
+if( $verbose ) echo "cron.php making complete transfers available...\n";
+foreach(Transfer::allPendingCompletion() as $transfer) {
+    Logger::info($transfer.' has all its files but is not available, making it available');
+    try {
+        $transfer->uploadCompleted();
+    } catch (Exception $e) {
+        Logger::warn('Making a complete transfer available failed. error:' . $e->getMessage());
+    }
+}
+
 // Delete failed transfers
 if( $verbose ) echo "cron.php delete failed transfers...\n";
 foreach(Transfer::allFailed() as $transfer) {

@@ -153,6 +153,7 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [upload_display_per_file_stats](#upload_display_per_file_stats)
 * [upload_force_transfer_resume_forget_if_encrypted](#upload_force_transfer_resume_forget_if_encrypted)
 * [upload_considered_too_slow_if_no_progress_for_seconds](#upload_considered_too_slow_if_no_progress_for_seconds)
+* [upload_completion_grace](#upload_completion_grace)
 * [crypto_pbkdf2_dialog_enabled](#crypto_pbkdf2_dialog_enabled)
 * [crypto_pbkdf2_delay_to_show_dialog](#crypto_pbkdf2_delay_to_show_dialog)
 * [crypto_pbkdf2_expected_secure_to_year](#crypto_pbkdf2_expected_secure_to_year)
@@ -1631,6 +1632,13 @@ Inside of files_downloaded.mail.php for example
 * __default:__ 30
 * __available:__ since version 2.0
 
+
+### upload_completion_grace
+* __description:__ The transfer completion request and the per file completion requests are separate requests, and the client may send the transfer completion before the last per file completion has landed. The server answers such a request with HTTP 409 and the client retries, but if a transfer is left behind in an uploading state with all of its files complete, the cron makes it available after this many seconds without a new chunk. Set to -1 to disable this second chance. Lowering it much below the default risks making a transfer available while a slow per file completion is still on its way.
+* __mandatory:__ no
+* __type:__ int
+* __default:__ 1800
+* __available:__ since version 3.17
 
 
 ### crypto_pbkdf2_dialog_enabled

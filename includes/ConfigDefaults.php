@@ -52,6 +52,7 @@ $default = array(
     'upload_display_per_file_stats' => false, //
     'upload_force_transfer_resume_forget_if_encrypted' => false, //
     'upload_considered_too_slow_if_no_progress_for_seconds' => 30, // seconds
+    'upload_completion_grace' => 1800, // seconds to wait before the cron makes a transfer whose files are all complete available; -1 disables the second chance
     'force_ssl' => true,
     'client_ip_key' => 'REMOTE_ADDR',
     'use_strict_csp' => true, // add a strict CSP header to the web pages
