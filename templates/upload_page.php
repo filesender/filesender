@@ -905,6 +905,17 @@ EOF;
                                             </select>
                                         </div>
                                     </div>
+                                    <?php if((int)Config::get('max_transfer_downloads') > 0) { ?>
+                                    <div class="col-12">
+                                        <div class="fs-input-group fieldcontainer">
+                                            <label for="download_limit">{tr:download_limit}:</label>
+                                            <input id="download_limit" name="download_limit" type="number" min="0" step="1"
+                                                   value="<?php echo (int)Config::get('default_transfer_downloads') ?>"
+                                                   max="<?php echo (int)Config::get('max_transfer_downloads') ?>" />
+                                            <p class="fs-hint">{tr:download_limit_hint}</p>
+                                        </div>
+                                    </div>
+                                    <?php } ?>
                                     <div class="col-12">
                                         <div class="fs-select fieldcontainer expires-select-by-picker">
                                             <label for="expires" id="datepicker_label" class="mandatory">{tr:expiry_date}:</label>

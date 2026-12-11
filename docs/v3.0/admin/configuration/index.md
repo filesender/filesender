@@ -193,6 +193,8 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [max_transfer_size](#max_transfer_size)
 * [max_transfer_files](#max_transfer_files)
 * [max_transfer_recipients](#max_transfer_recipients)
+* [max_transfer_downloads](#max_transfer_downloads)
+* [default_transfer_downloads](#default_transfer_downloads)
 * [transfer_options](#transfer_options) (email receipt control)
 * [upload_chunk_size](#upload_chunk_size)
 * [user_quota](#user_quota)
@@ -2019,6 +2021,24 @@ If you want to find out the expiry timer for your SAML Identity Provider install
 * __available:__ since version 2.0
 * __1.x name:__
 * __comment:__
+
+### max_transfer_downloads
+
+* __description:__ Upper bound for the number of completed downloads after which a transfer is treated as expired, counted per transfer. This is the maximum a user is allowed to ask for, it does not turn the feature on by itself.
+* __mandatory:__ no
+* __type:__ integer
+* __default:__ 0
+* __available:__ since version 3.17
+* __comment:__ 0 means no cap, users may then choose any value including no limit. A download is counted when it has finished, so an aborted transfer of a single file does not count. When the limit is reached the transfer is closed like an expired one and the files are removed by the normal cleanup.
+
+### default_transfer_downloads
+
+* __description:__ Value preselected for new transfers when the download limit is in use.
+* __mandatory:__ no
+* __type:__ integer
+* __default:__ 0
+* __available:__ since version 3.17
+* __comment:__ 0 means transfers expire on their date only, which keeps the previous behaviour.
 
 ### max_transfer_recipients
 

@@ -189,6 +189,15 @@ class Transfer extends DBObject
             'null'    => false,
         ),
 
+        // 0 means no limit. When the counter reaches this the transfer is
+        // treated as expired and closed by the cron task.
+        'download_limit' => array(
+            'type'    => 'uint',
+            'size'    => 'big',
+            'default' => 0,
+            'null'    => false,
+        ),
+
         'chunk_size' => array(
             'type'    => 'uint',
             'size'    => 'big',
@@ -328,7 +337,22 @@ class Transfer extends DBObject
         ),
         'downloads' => array(
             'download_count' => array()
-        )
+        ),
+        // This would have been nicer as a functional index but there
+        // is no support in FileSender ORM for those yet.
+        //
+        // f(status='available'
+        //      AND download_limit > 0
+        //      AND download_count >= download_limit
+        //  )
+        //
+        // EXPLAIN shows this index moves from seq scan to index scan on
+        // only 300ish tuples in a dev test db.
+        'downloads_limit' => array(
+            'status' => array(),
+            'download_limit' => array(),
+            'download_count' => array()
+        ),
     );
 
     /**
@@ -394,6 +418,7 @@ class Transfer extends DBObject
     protected $storage_filesystem_per_hour_buckets = false;
     protected $storage_filesystem_per_idp = false;
     protected $download_count = 0;
+    protected $download_limit = 0;
     protected $chunk_size = 0;
     protected $crypted_chunk_size = 0;
     protected $idpid = null;
@@ -431,6 +456,7 @@ class Transfer extends DBObject
         $this->storage_filesystem_per_hour_buckets = Config::get('storage_filesystem_per_hour_buckets');
         $this->storage_filesystem_per_idp = Config::get('storage_filesystem_per_idp');
         $this->download_count = 0;
+        $this->download_limit = 0;
         $this->chunk_size = Config::get('upload_chunk_size');
         $this->crypted_chunk_size = Config::get('upload_crypted_chunk_size');
         
@@ -802,6 +828,30 @@ class Transfer extends DBObject
      *
      * @return array of Transfer
      */
+    /**
+     * Transfers that reached their download limit and have to be closed.
+     *
+     * @return Transfer[]
+     */
+    public static function allDownloadLimitReached()
+    {
+        // Queried on the table rather than through a view: the views carry the
+        // columns their callers need, and these two are not among them.
+        $s = DBI::prepare(
+            'SELECT id FROM '.self::getDBTable()
+            ." WHERE status='available' AND download_limit > 0 AND download_count >= download_limit"
+            .' ORDER BY id ASC'
+        );
+        $s->execute(array());
+
+        $transfers = array();
+        foreach ($s->fetchAll(PDO::FETCH_COLUMN, 0) as $id) {
+            $transfers[] = self::fromId($id);
+        }
+
+        return $transfers;
+    }
+
     public static function allExpired( $idp = null )
     {
         if (!$idp) {
@@ -1192,6 +1242,10 @@ class Transfer extends DBObject
      */
     public function isExpired()
     {
+        if ($this->download_limit > 0 && $this->download_count >= $this->download_limit) {
+            return true;
+        }
+
         $today = (24 * 3600) * floor(time() / (24 * 3600));
         return $this->expires < $today;
     }
@@ -1253,7 +1307,7 @@ class Transfer extends DBObject
             'password_version', 'password_encoding', 'password_encoding_string', 'password_hash_iterations'
             , 'client_entropy', 'roundtriptoken', 'guest_transfer_shown_to_user_who_invited_guest'
             , 'storage_filesystem_per_day_buckets', 'storage_filesystem_per_hour_buckets', 'storage_filesystem_per_idp'
-            , 'download_count', 'chunk_size', 'crypted_chunk_size', 'idpid'
+            , 'download_count', 'download_limit', 'chunk_size', 'crypted_chunk_size', 'idpid'
             , 'forward_server', 'forward_id'
             , 'last_chunk_time'
         ))) {
@@ -1501,6 +1555,8 @@ class Transfer extends DBObject
             $this->storage_filesystem_per_idp = $value;
         } elseif ($property == 'download_count') {
             $this->download_count = $value;
+        } elseif ($property == 'download_limit') {
+            $this->download_limit = (int)$value;
         } elseif ($property == 'idpid') {
             $this->idpid = $value;
         } elseif ($property == 'encrypted_metadata') {

@@ -90,6 +90,12 @@ $default = array(
     'mime_type_regex' => '^[-a-zA-Z0-9/; ]*$',
     'mime_type_default' => 'application/octet-stream',
 
+    // Maximum number of completed downloads before a transfer is treated as
+    // expired. 0 means no limit. This is the upper bound a user may pick.
+    'max_transfer_downloads' => 0,
+    // Value preselected in the upload form, 0 means the transfer expires on
+    // time only.
+    'default_transfer_downloads' => 0,
     'max_transfer_size' => 107374182400,
     'max_transfer_recipients' => 50,
     'max_transfer_files' => 30,

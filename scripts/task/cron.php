@@ -124,6 +124,17 @@ foreach(Transfer::allExpired() as $transfer) {
     }
 }
 
+// Close transfers that used up their download limit
+if( $verbose ) echo "cron.php closing transfers that reached their download limit...\n";
+foreach(Transfer::allDownloadLimitReached() as $transfer) {
+    Logger::info($transfer.' reached its download limit, closing it');
+    try {
+        $transfer->close(false, $force);
+    } catch (Exception $e) {
+        Logger::warn("Closing transfer at download limit failed. error:" . $e->getMessage());
+    }
+}
+
 // Delete failed transfers
 if( $verbose ) echo "cron.php delete failed transfers...\n";
 foreach(Transfer::allFailed() as $transfer) {

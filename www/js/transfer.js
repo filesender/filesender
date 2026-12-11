@@ -170,6 +170,7 @@ window.filesender.transfer = function() {
     this.message = null;
     this.lang = null;
     this.expires = null;
+    this.download_limit = 0;
     this.options = {};
     this.time = 0;
     this.encryption = 0;
