@@ -134,6 +134,25 @@ class FileBadHashException extends FileException
 }
 
 /**
+ * The configured digest algorithm is not available
+ */
+class FileHashAlgorithmException extends DetailedException
+{
+    /**
+     * Constructor
+     *
+     * @param string $algorithm the unknown algorithm
+     */
+    public function __construct($algorithm)
+    {
+        parent::__construct(
+            'file_hash_algorithm_unknown',
+            array('algorithm' => $algorithm)
+        );
+    }
+}
+
+/**
  * A File has multiple paths where there should only be one file exception
  */
 class FileMultiplePathException extends FileException

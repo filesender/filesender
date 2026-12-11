@@ -74,6 +74,8 @@ Specific debugging options inclide allow_pages_log_invalid_page
 
 * [storage_type](#storage_type)
 * [storage_filesystem_path](#storage_filesystem_path)
+* [file_hash_algorithm](#file_hash_algorithm)
+* [file_hash_cron_limit](#file_hash_cron_limit)
 * [storage_filesystem_explicitly_store_subpath_per_file](#storage_filesystem_explicitly_store_subpath_per_file)
 * [storage_filesystem_df_command](#storage_filesystem_df_command)
 * [storage_filesystem_file_deletion_command](#storage_filesystem_file_deletion_command)
@@ -923,6 +925,25 @@ $config['valid_filename_regex'] = '^['."\u{2010}-\u{2027}\u{2030}-\u{205F}\u{207
 * __1.x name:__ site_filestore
 * __comment:__
 
+
+### file_hash_algorithm
+
+* __description:__ Digest algorithm used to store a checksum of every uploaded file. The digest is computed by the cron task after the upload finished and is shown to the recipient on the download page and through the REST interface.
+* __mandatory:__ no
+* __type:__ string
+* __permissible values:__ any algorithm reported by `hash_algos()`, or `none`
+* __default:__ sha256
+* __available:__ since version 3.17
+* __comment:__ The digest covers the bytes as they are stored, so for an encrypted transfer it is the ciphertext. The server never has the key and must not have it, which means the value can be compared against a local file only for transfers that were not encrypted. Computing costs one additional read of the data, which is why it runs in cron rather than during the upload. Set this to `none` to turn it off.
+
+### file_hash_cron_limit
+
+* __description:__ Maximum number of missing file digests a single cron run computes.
+* __mandatory:__ no
+* __type:__ integer
+* __default:__ 10
+* __available:__ since version 3.17
+* __comment:__ Each digest reads the stored file once. On slow or remote storage a smaller number keeps a cron run short; the remaining files are picked up by later runs.
 
 ### storage_filesystem_explicitly_store_subpath_per_file
 

@@ -96,6 +96,20 @@ class File extends DBObject
             'size' => 40,
             'null' => true
         ),
+        // Digest of the stored bytes, filled in after the upload finished.
+        // This is the ciphertext for encrypted transfers, the plain file
+        // otherwise, so it can be compared against what was uploaded only
+        // when the transfer was not encrypted.
+        'hash' => array(
+            'type' => 'string',
+            'size' => 128,
+            'null' => true
+        ),
+        'hash_algorithm' => array(
+            'type' => 'string',
+            'size' => 20,
+            'null' => true
+        ),
         'storage_class_name' => array(
             'type' => 'string',
             'size' => 60,
@@ -204,6 +218,8 @@ class File extends DBObject
     protected $upload_start = 0;
     protected $upload_end = 0;
     protected $sha1 = null;
+    protected $hash = null;
+    protected $hash_algorithm = null;
     protected $iv = '';
     protected $aead = null;
     protected $have_avresults = false;
@@ -224,6 +240,11 @@ class File extends DBObject
      * Set selectors
      */
     const WITHOUT_AVRESULTS = " have_avresults = false ";
+
+    /**
+     * Files that finished uploading but have no digest stored yet.
+     */
+    const WITHOUT_HASH = " hash is null and upload_end is not null and size > 0 ";
     
     /**
      * Set the name of a File, optionally creating a Path
@@ -664,7 +685,7 @@ class File extends DBObject
     public function __get($property)
     {
         if (in_array($property, array(
-            'transfer_id', 'uid', 'puid', 'name', 'mime_type', 'size', 'encrypted_size', 'upload_start', 'upload_end', 'sha1'
+            'transfer_id', 'uid', 'puid', 'name', 'mime_type', 'size', 'encrypted_size', 'upload_start', 'upload_end', 'sha1', 'hash', 'hash_algorithm'
           , 'storage_class_name', 'iv', 'aead', 'have_avresults', 'storage_path'
           , 'forward_id'
           , 'download_count'
@@ -777,6 +798,13 @@ class File extends DBObject
                 throw new FileBadHashException($this, $value);
             }
             $this->sha1 = (string)$value;
+        } elseif ($property == 'hash') {
+            if (!is_null($value) && !preg_match('`^[0-9a-f]+$`', $value)) {
+                throw new FileBadHashException($this, $value);
+            }
+            $this->hash = $value;
+        } elseif ($property == 'hash_algorithm') {
+            $this->hash_algorithm = is_null($value) ? null : (string)$value;
         } elseif ($property == 'storage_class_name') {
             $this->storage_class_name = (string)$value;
         } elseif ($property == 'iv') {
@@ -832,6 +860,47 @@ class File extends DBObject
                                ,'limit' => $limit
         ));
         
+    }
+
+    /**
+     * Files that are fully uploaded and do not have a digest stored yet.
+     *
+     * @param int $limit maximum number of files to return
+     *
+     * @return File[]
+     */
+    public static function findFilesWithoutHash( $limit = 10 )
+    {
+        return self::all( array('where' => self::WITHOUT_HASH
+                               ,'order' => 'id'
+                               ,'limit' => $limit
+        ));
+    }
+
+    /**
+     * Computes the digest of the stored bytes and stores it on the file.
+     *
+     * The algorithm comes from the file_hash_algorithm config setting. Note
+     * that for encrypted transfers the digest covers the ciphertext, the
+     * server has no key and must not have one.
+     *
+     * @return string the digest that was stored
+     */
+    public function computeHash()
+    {
+        $algorithm = Config::get('file_hash_algorithm');
+
+        if (!$algorithm || $algorithm === 'none' || !in_array($algorithm, hash_algos(), true)) {
+            throw new FileHashAlgorithmException($algorithm);
+        }
+
+        $digest = Storage::getDigest($this, $algorithm);
+
+        $this->hash = $digest;
+        $this->hash_algorithm = $algorithm;
+        $this->save();
+
+        return $digest;
     }
 
 

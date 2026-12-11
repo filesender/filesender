@@ -301,11 +301,45 @@ class Storage
      *
      * @return string hex digest
      */
-    public static function getDigest(File $file)
+    public static function getDigest(File $file, $algorithm = 'sha256')
     {
         self::setup();
-        
-        call_user_func(self::getStorageClass($file).'::getDigest', $file);
+
+        $algorithm = $algorithm ?: 'sha256';
+        if (!in_array($algorithm, hash_algos(), true)) {
+            throw new FileHashAlgorithmException($algorithm);
+        }
+
+        // The digest covers the bytes as they are stored. For an encrypted
+        // transfer that is the ciphertext, the server has no key and must
+        // not have one.
+        $size = (int)($file->encrypted_size ?: $file->size);
+        $encrypted = $file->encrypted_size && $file->encrypted_size != $file->size;
+
+        // Read on the grid the storage uses. Offsets in the middle of a
+        // chunk are only supported by some backends, and asking for a whole
+        // object at a time is what every backend can do.
+        $chunk = $encrypted ? (int)$file->crypted_chunk_size : (int)$file->chunk_size;
+        if ($chunk <= 0) {
+            $chunk = 4 * 1024 * 1024;
+        }
+
+        $storage_class = self::getStorageClass($file);
+        $context = hash_init($algorithm);
+        $offset = 0;
+
+        while ($offset < $size) {
+            $data = call_user_func($storage_class.'::readChunk', $file, $offset, $chunk);
+
+            if ($data === null || $data === false || $data === '') {
+                throw new StorageFilesystemCannotReadException($file->uid, $file);
+            }
+
+            hash_update($context, $data);
+            $offset += $chunk;
+        }
+
+        return hash_final($context);
     }
     
     /**

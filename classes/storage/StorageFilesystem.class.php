@@ -771,20 +771,6 @@ class StorageFilesystem
     }
     
     /**
-     * Computes the digest of a file
-     *
-     * @param File $file
-     *
-     * @return string hex digest
-     */
-    public static function getDigest(File $file)
-    {
-        $file_path = static::buildPath($file).static::buildFilename($file);
-        
-        return sha1_file($file_path);
-    }
-    
-    /**
      * Tells wether storage support whole file
      *
      * @return bool

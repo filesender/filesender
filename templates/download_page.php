@@ -285,6 +285,9 @@ $formatFileSizeForDisplayQ = function( $filesz ) use ($hasEncryptedMetadata)
                                             <div>
                                                 <span class="name"><?php echo Template::Q($file->path) ?></span>
                                                 <span class="size"><?php echo $formatFileSizeForDisplayQ($file->size) ?></span>
+                                                <?php if($file->hash) { ?>
+                                                    <span class="digest" title="Digest of the stored file"><?php echo Template::Q(strtoupper($file->hash_algorithm)) ?> <?php echo Template::Q($file->hash) ?></span>
+                                                <?php } ?>
                                                 <span class="downloadprogress"></span>
                                                 <span class="remove stage1">
                                                     <a rel="nofollow" href="<?php echo empty($downloadLinks[$file->id]) ? '#' : Template::Q($downloadLinks[$file->id]) ?>" class="fs-button fs-button--small fs-button--transparent fs-button--info fs-button--no-text download" title="{tr:download_file}">
