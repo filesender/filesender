@@ -211,7 +211,7 @@ class FileChunkDigest extends DBObject
      */
     public static function fromFile(File $file)
     {
-        $s = DBI::prepare('SELECT * FROM filechunkdigestsview WHERE fileid = :fileid');
+        $s = DBI::prepare('SELECT * FROM filechunkdigestsview WHERE fileid = :fileid order by chunknumber desc');
         $s->execute(array(':fileid' => $file->id));
         $ret = array();
         foreach ($s->fetchAll() as $data) {
