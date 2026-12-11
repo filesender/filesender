@@ -604,7 +604,7 @@ class RestEndpointFile extends RestEndpoint
             // Non encrypted transfer, digests requested by configration
             // so we must do some validation on things
             //
-            if( !$file->transfer->is_encrypted && FileChunkDigest::enabled()) {
+            if( FileChunkDigest::enabled()) {
 
                 // no digest given so do not accept the transfer
                 if( !$chunkDigest ) {
@@ -632,27 +632,28 @@ class RestEndpointFile extends RestEndpoint
                         );
                         
                     }                    
-                }                
+                }
+
+                //
+                // If we have a digest we must know how it was made or
+                // we should not accept the transfer
+                //
+                if( $chunkDigest && !$chunkDigestNameID ) {
+                    throw new RestChunkDigestSanityCheckFailedException(
+                        'chunk_digest_name_id',
+                        $v,
+                        DBConstantChunkDigestName::SHA256,
+                        $file,
+                        $client
+                    );
+                }
+
+                $chunklen = $clientSaysSize;
+                if( $chunklen ) {
+                    $file->writeChunkDigest($data, $offset, $chunklen, $chunkDigest, $chunkDigestNameID );
+                }
             }
 
-            //
-            // If we have a digest we must know how it was made or
-            // we should not accept the transfer
-            //
-            if( $chunkDigest && !$chunkDigestNameID ) {
-                throw new RestChunkDigestSanityCheckFailedException(
-                    'chunk_digest_name_id',
-                    $v,
-                    DBConstantChunkDigestName::SHA256,
-                    $file,
-                    $client
-                );
-            }
-
-            $chunklen = $client['X-Filesender-Chunk-Size'];
-            if( $chunklen ) {
-                $file->writeChunkDigest($data, $offset, $chunklen, $chunkDigest, $chunkDigestNameID );
-            }
 
 
             
