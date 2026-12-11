@@ -645,7 +645,7 @@ class File extends DBObject
         //
         // If the admin wants digests then make sure we have them
         //
-        if( !$this->transfer->is_encrypted && FileChunkDigest::enabled()) {
+        if( $file->have_chunk_digests && FileChunkDigest::enabled()) {
 
             //
             // Check the $chunkoffsetsum for all chunks to make sure we have
@@ -669,7 +669,10 @@ class File extends DBObject
             }
 
             $expected = $file->size;
-            if( !($chunklengthsum == $file->size)) {
+            if( $file->is_encrypted ) {
+                $expected = $file->encrypted_size;
+            }
+            if( !($chunklengthsum == $expected)) {
                 Logger::error(" File::complete(chunk digests) have bad chunk length sum. chunkoffsetsum: $chunkoffsetsum  chunksize: $chunksize  chunkcount: $chunkcount" );
                 throw new FileIntegrityCheckFailedException($file, "When verifying that all chunks have digest information an issue was found. Expected $expected but found $chunklengthsum");
             }
