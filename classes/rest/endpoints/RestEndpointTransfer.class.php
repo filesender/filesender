@@ -567,6 +567,11 @@ class RestEndpointTransfer extends RestEndpoint
                     "transfer.encrypted_metadata",
                     $data->encrypted_metadata,
                     "|^[-A-Za-z0-9+/]*={0,3}$|"  );
+
+                if(isset($data->download_limit)) {
+                    $data->download_limit = Validate::filter_var_number(
+                        "download_limit", $data->download_limit );
+                }
                 
                 foreach ($data->files as $d) {
                     $d->name = Validate::filter_var_regex_log(
