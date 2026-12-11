@@ -104,6 +104,15 @@ window.filesender.client = {
         
         if(!options) options = {};
         
+        // Keep the resource as given so a retried request does not carry the
+        // query arguments of the previous attempt twice.
+        var request_resource = resource;
+        
+        // Same for the payload: it is stringified below, and a retry must not
+        // stringify the already stringified version again.
+        var request_data = data;
+        var request_error = options && options.error;
+        
         var args = {};
         if(options.args) for(var k in options.args) args[k] = options.args[k];
         var urlargs = [];
@@ -230,6 +239,26 @@ window.filesender.client = {
                 (xhr.status >= 400 || status == 'timeout') &&
                 filesender.client.maintenance
             ) return;
+            
+            // A 409 means the request conflicts with the current state and may
+            // succeed once that state settles, which is what happens when the
+            // per file completion requests are still in flight. Retry with a
+            // growing pause before bothering the user.
+            if (xhr.status === 409 && options.conflict_retries_left > 0) {
+                var attempt = options.conflict_attempt || 0;
+                var delay = Math.min(1000 * Math.pow(2, attempt), 8000);
+                
+                filesender.ui.log('request conflicted with the current state, retrying in ' + delay + 'ms');
+                
+                window.setTimeout(function() {
+                    var retry_options = $.extend({}, options);
+                    retry_options.conflict_retries_left = options.conflict_retries_left - 1;
+                    retry_options.conflict_attempt = attempt + 1;
+                    if (request_error) retry_options.error = request_error;
+                    filesender.client[method](request_resource, request_data, callback, retry_options);
+                }, delay);
+                return;
+            }
             
             try {
                 var error = JSON.parse(msg);
@@ -587,6 +616,12 @@ window.filesender.client = {
     transferComplete: function(transfer, data, callback, onerror) {
         var opts = {};
         if(onerror) opts.error = onerror;
+        
+        // The per file completion requests are separate requests that may still
+        // be in flight when the transfer completion is sent. The server answers
+        // 409 in that case, so give it a few attempts to settle instead of
+        // failing an upload whose bytes are all stored.
+        opts.conflict_retries_left = 5;
         
         if(!data) data = {};
         data.complete = true;
