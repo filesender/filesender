@@ -1875,7 +1875,7 @@ Inside of files_downloaded.mail.php for example
 * __default:__ false
 * __available:__ since version 1.0
 * __1.x name:__ AuP_default
-* __comment:__
+* __comment:__ the text of the terms itself comes from the `aupterms` translation, which is a file, `language/<code>/aupterms.html.php`. To word it for an installation, put your own `aupterms.html.php` in `config/language/<code>/` instead of editing the file that ships with FileSender, which is replaced on update. A file there only needs the strings that change. See [the i18n documentation](../../i18n/index.md).
 
 ### api_secret_aup_enabled
 
