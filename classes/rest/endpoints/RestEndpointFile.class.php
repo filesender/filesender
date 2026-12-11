@@ -535,11 +535,16 @@ class RestEndpointFile extends RestEndpoint
             
             // Get integrity check data sent from the client
             $client = array();
-            foreach (array('X-Filesender-File-Size', 'X-Filesender-Chunk-Offset', 'X-Filesender-Chunk-Size', 'X-Filesender-Encrypted', 'X-Filesender-Chunk-Size-Encrypted' ) as $h) {
+            foreach (array('X-Filesender-File-Size', 'X-Filesender-Chunk-Offset', 'X-Filesender-Chunk-Size', 'X-Filesender-Encrypted', 'X-Filesender-Chunk-Size-Encrypted', 'X-Filesender-Chunk-Size', ) as $h) {
                 $k = 'HTTP_' . strtoupper(str_replace('-', '_', $h));
                 $client[$h] = array_key_exists($k, $_SERVER) ? (int) $_SERVER[$k] : null;
             }
+            foreach (array('X-Filesender-Digest-Sha256', ) as $h) {
+                $k = 'HTTP_' . strtoupper(str_replace('-', '_', $h));
+                $client[$h] = array_key_exists($k, $_SERVER) ? (string)$_SERVER[$k] : null;
+            }
 
+            
             if(!Request::$delay_all_reading) {
                 $clientSaysSize = strlen($data);
             } else {
@@ -560,6 +565,97 @@ class RestEndpointFile extends RestEndpoint
 
             Logger::debug("File::PUT offset $offset ");
 
+            //
+            // if the chunk digest is set and is in the expected format
+            //
+            // ////
+            //
+            // first read out the values and validate them putting the result into
+            // local variables
+            //
+            $chunkDigest = null;
+            $chunkDigestNameID = DBConstantChunkDigestName::lookup('sha256');
+            
+            if (!is_null($client['X-Filesender-Digest-Sha256'])) {
+
+                $v = $client['X-Filesender-Digest-Sha256'];
+                if( preg_match('`^[0-9a-f]+$`', $v) && strlen($v) == 64 ) {
+                    $chunkDigest = $v;
+                } else {
+                    throw new RestChunkDigestSanityCheckFailedException(
+                         'chunk_digest_invalid',
+                         $v,
+                         '',
+                         $file,
+                         $client
+                    );
+                }
+            }
+            if (!is_null($client['X-Filesender-Chunk-DigestNameID'])) {
+                $v = $client['X-Filesender-Chunk-DigestNameID'];
+                if( strlen($v) < 20 ) {
+                    if( $v == DBConstantChunkDigestName::SHA256 ) {
+                        $chunkDigestNameID = DBConstantChunkDigestName::lookup($v);
+                    }
+                }
+            }
+
+            //
+            // Non encrypted transfer, digests requested by configration
+            // so we must do some validation on things
+            //
+            if( !$file->transfer->is_encrypted && FileChunkDigest::enabled()) {
+
+                // no digest given so do not accept the transfer
+                if( !$chunkDigest ) {
+                    throw new RestChunkDigestSanityCheckFailedException(
+                        'chunk_digest_required',
+                        '',
+                        '',
+                        $file,
+                        $client
+                    );
+                }
+
+                // specific digest string validation to ensure expected shape.
+                // this avoids invalid or malicious data
+                if( $chunkDigestNameID == DBConstantChunkDigestName::lookup(
+                    DBConstantChunkDigestName::SHA256)) {
+
+                    if (!preg_match('`^[A-Fa-f0-9]{64}$`', $chunkDigest)) {
+                        throw new RestChunkDigestSanityCheckFailedException(
+                            'chunk_digest_sanity_check_failed',
+                            $chunkDigest,
+                            '',
+                            $file,
+                            $client
+                        );
+                        
+                    }                    
+                }                
+            }
+
+            //
+            // If we have a digest we must know how it was made or
+            // we should not accept the transfer
+            //
+            if( $chunkDigest && !$chunkDigestNameID ) {
+                throw new RestChunkDigestSanityCheckFailedException(
+                    'chunk_digest_name_id',
+                    $v,
+                    DBConstantChunkDigestName::SHA256,
+                    $file,
+                    $client
+                );
+            }
+
+            $chunklen = $client['X-Filesender-Chunk-Size'];
+            if( $chunklen ) {
+                $file->writeChunkDigest($data, $offset, $chunklen, $chunkDigest, $chunkDigestNameID );
+            }
+
+
+            
             //
             // Do the writing
             //

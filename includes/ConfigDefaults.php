@@ -557,6 +557,9 @@ $default = array(
 
     'client_calculate_sha256' => false,
     
+    // this is expensive so you want to want it to enable it
+    'file_chunk_digest_verify_on_file_upload_complete' => false,
+    
     'guest_options' => array(
         'email_upload_started' => array(
             'available' => true,
