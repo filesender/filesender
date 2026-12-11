@@ -110,6 +110,7 @@ window.filesender.crypto_app = function () {
         // for example, to respect a checkbox from the UI
         disable_streamsaver: false,
 
+        fileid: -1,
 
         useStreamSaver: function() {
             // Should we use streamsaver for this download?
@@ -736,7 +737,11 @@ window.filesender.crypto_app = function () {
             }
             
             try {
-                    
+                console.log("AAABBBBCCCC file id " + $this.fileid );
+                
+                t = $('.file[data-id=' + $this.fileid + '] .digests .digest ' );
+                console.log("AAABBBBCCCC t " + t );
+                console.log(t);
                 var value = encryptedChunk;
                 var decryptParams = {
                     // See the comment for encryptParams above for info.
@@ -948,7 +953,7 @@ window.filesender.crypto_app = function () {
 
                     var sliced = window.filesender.crypto_blob_reader(encryption_details.chunk_size,encryption_details.crypted_chunk_size).sliceForDownloadBuffers( arrayBuffer );
                     var encryptedChunk = window.filesender.crypto_common().separateIvFromData(sliced[0]);
-                    
+                    $this.fileid = -1;
                     $this.decryptBlob(
                         chunkid,
                         encryptedChunk,
@@ -1220,6 +1225,10 @@ window.filesender.crypto_app = function () {
                             transfer.encryption = 1;
 
                             var decryptCallback = function( job ) {
+                                console.log("AAA file id " + job.fileid );
+                                console.log(job);
+                                $this.fileid = job.fileid;
+
                                 $this.decryptBlob(
                                     job.chunkid,
                                     job.encryptedChunk,

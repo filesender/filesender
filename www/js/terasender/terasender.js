@@ -138,6 +138,17 @@ window.filesender.terasender = {
                 this.log("allocateJob(recv) we have downloaded all the chunks!");
                 return null;
             }
+
+            console.log("link " + this.receiver.link );
+            const url = new URL( "http://server/" + this.receiver.link );
+            var fileid = 1;
+            var filesarr = url.searchParams.get('files_ids');
+            console.log("AAAA arr from link " + filesarr );
+            console.log(url);
+            console.log(url.searchParams);
+            console.log(url.searchParams.toString());
+            fileid = filesarr;
+            
             
             var job = {
                 mode: this.mode,
@@ -148,7 +159,7 @@ window.filesender.terasender = {
                     end: 1
                 },
                 file: {
-                    id: -1
+                    id: fileid,
                 },
                 encryption:         this.transfer.encryption,
                 encryption_details: this.receiver.encryption_details,
@@ -162,7 +173,7 @@ window.filesender.terasender = {
 
             this.log('allocateJob(recv) chunk:' + chunkid + ' giving job to worker');
             
-            worker.file_id = 1;
+            worker.file_id = fileid;
             worker.fine_progress = 0;
             worker.offset = 0;
 
@@ -384,6 +395,8 @@ window.filesender.terasender = {
             }
             
             if(ratio >= 1) {
+                job.fileid = (job.file ? job.file.id : worker.file_id);
+                console.log("AAAAAAB  " + job.fileid );
                 // completion message
                 this.receiver.onChunkSuccess( job );
             
