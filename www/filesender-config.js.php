@@ -183,6 +183,8 @@ $vfregex = str_replace('\\', '\\\\', $vfregex);
                 , file_not_found:          "<?php echo Lang::tr('file_not_found')->out(); ?>"
                 , session_expired_warning: "<?php echo Lang::tr('session_expired_warning')->out(); ?>"
                 , copy: "<?php echo Lang::tr('copy')->out(); ?>"
+                , digest_verification_failed: "<?php echo Lang::tr('digest_verification_failed')->out(); ?>"
+                , digest_verification_success: "<?php echo Lang::tr('digest_verification_success')->out(); ?>"
 	},
     
     clientlogs: {
@@ -225,8 +227,10 @@ $vfregex = str_replace('\\', '\\\\', $vfregex);
     auth_warn_session_expired: <?php echo value_to_TF(Config::get('auth_warn_session_expired')) ?>,
 
     openpgp_enabled: <?php echo value_to_TF(Config::get('openpgp_enabled')) ?>,
-
+ 
     client_calculate_sha256: <?php echo value_to_TF(Config::get('client_calculate_sha256'))  ?>,
+    client_verify_sha256: <?php echo value_to_TF(Config::get('client_verify_sha256'))  ?>,
+    client_verify_encrypted_sha256: <?php echo value_to_TF(Config::get('client_verify_encrypted_sha256'))  ?>,
 
     guest_can_be_made_to_link: <?php echo value_to_TF(Config::get('guest_can_be_made_to_link'))  ?>,
 

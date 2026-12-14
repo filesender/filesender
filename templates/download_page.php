@@ -285,9 +285,23 @@ $formatFileSizeForDisplayQ = function( $filesz ) use ($hasEncryptedMetadata)
                                             <div>
                                                 <span class="name"><?php echo Template::Q($file->path) ?></span>
                                                 <span class="size"><?php echo $formatFileSizeForDisplayQ($file->size) ?></span>
-                                                <?php if($file->have_chunk_digests && FileChunkDigest::enabled()) { ?>
+                                                <?php if(FileChunkDigest::enabledVerify() && $file->have_chunk_digests) { ?>
                                                     <span class="digest" title="<?php echo Template::Q($file->getHashOfHashes()) ?>">
                                                         &nbsp;ChunkedSha256</span>
+                                                    <span class="digests" hidden >
+                                                        <?php
+                                                        $digests = FileChunkDigest::fromFile($file);
+                                                        foreach ($digests as $o) {
+                                                            $chunkstart = $o->chunkstart;
+                                                            $chunkend = $o->chunkend;
+                                                            $chunknumber = $o->chunknumber;
+                                                            $digest = Template::Q($o->digest);
+                                                            ?>
+<span class="digest" data-chunknumber="<?= $chunknumber ?>" data-chunkstart="<?= $chunkstart ?>" data-chunkend="<?= $chunkend ?>" ><?= $digest ?></span>
+                                                            <?php 
+                                                        }
+                                                        ?>
+                                                    </span>
                                                 <?php } ?>
                                                 <span class="downloadprogress"></span>
                                                 <span class="remove stage1">
@@ -295,6 +309,11 @@ $formatFileSizeForDisplayQ = function( $filesz ) use ($hasEncryptedMetadata)
                                                         <i class="fa fa-download"></i>
                                                     </a>
                                                 </span>
+                                                <?php if(FileChunkDigest::enabledVerify() && $file->have_chunk_digests) { ?>
+                                                <button data-action="verify" type="button" class="verify-button fs-button fs-button--circle fs-button--no-text    verify" title="{tr:verify_file}">
+                                                    <i class="fa fa-check" ></i>
+                                                </button>
+                                                <?php } ?>
                                             </div>
                                         </td>
                                     </tr>

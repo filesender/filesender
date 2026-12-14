@@ -162,7 +162,24 @@ class FileChunkDigest extends DBObject
         } 
         return true;
     }
-    
+
+    public static function enabledVerify()
+    {
+        if( !self::enabled()) {
+            return false;
+        }
+            
+        return Config::isTrue('client_verify_sha256');
+    }
+
+    public static function enabledVerifyEncrypted()
+    {
+        if( !self::enabled()) {
+            return false;
+        }
+            
+        return Config::isTrue('client_verify_encrypted_sha256');
+    }
     
     /**
      * Create a new digest for a chunk of a file
@@ -211,7 +228,7 @@ class FileChunkDigest extends DBObject
      */
     public static function fromFile(File $file)
     {
-        $s = DBI::prepare('SELECT * FROM filechunkdigestsview WHERE fileid = :fileid order by chunknumber desc');
+        $s = DBI::prepare('SELECT * FROM filechunkdigestsview WHERE fileid = :fileid order by chunknumber asc');
         $s->execute(array(':fileid' => $file->id));
         $ret = array();
         foreach ($s->fetchAll() as $data) {
@@ -226,12 +243,19 @@ class FileChunkDigest extends DBObject
     public function __get($property)
     {
         if (in_array($property, array(
-            'fileid', 'chunkoffset', 'chunklength', 'digest', 'created', 'digestnameid'
+            'fileid', 'chunkoffset', 'chunklength', 'chunknumber', 'digest', 'created', 'digestnameid'
         ))) {
             return $this->$property;
         }
         if (in_array($property, array( 'digestname' ))) {
             return DBConstantChunkDigestName::reverseLookup($this->digestnameid);
+        }
+
+        if (in_array($property, array( 'chunkstart' ))) {
+            return $this->chunkoffset;
+        }
+        if (in_array($property, array( 'chunkend' ))) {
+            return $this->chunkoffset + $this->chunklength;
         }
 
         throw new PropertyAccessException($this, $property);

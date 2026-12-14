@@ -249,6 +249,10 @@ Specific debugging options inclide allow_pages_log_invalid_page
 * [large_transfer_handling_maximum_files_to_show_inline_on_my_transfers_page](#large_transfer_handling_maximum_files_to_show_inline_on_my_transfers_page)
 * [client_calculate_sha256](#client_calculate_sha256)
 * [file_chunk_digest_verify_on_file_upload_complete](#file_chunk_digest_verify_on_file_upload_complete)
+* [client_verify_sha256](#client_verify_sha256)
+* [client_verify_encrypted_sha256](#client_verify_encrypted_sha256)
+
+
 
 ## Graphs
 
@@ -2044,13 +2048,30 @@ Inside of files_downloaded.mail.php for example
 * __available:__ since version 3.17
 * __comment:__ 
 
+### client_verify_sha256
+* __description:__  Have the client web browser allow the user to verify an existing download against the expected digests.
+* __mandatory:__ no
+* __type:__ bool
+* __default:__ false
+* __available:__ since version 3.17
+* __comment:__ You must enable client_calculate_sha256 for this to work
+
+### client_verify_encrypted_sha256
+* __description:__  Have the client web browser verify the sha256 for chunks on encrypted files as it goes. 
+* __mandatory:__ no
+* __type:__ bool
+* __default:__ false
+* __available:__ since version 3.17
+* __comment:__ You must enable client_calculate_sha256 for this to work
+
+
 ### file_chunk_digest_verify_on_file_upload_complete
 * __description:__  After writing all the files the user has uploaded, read them all and verify the sha256 against the ones the user sent for every chunk of every file. This can be very slow but might be useful if you think you have failing storage.
 * __mandatory:__ no
 * __type:__ bool
 * __default:__ false
 * __available:__ since version 3.17
-* __comment:__ 
+* __comment:__ You must enable client_calculate_sha256 for this to work
 
 
 

@@ -556,6 +556,8 @@ $default = array(
     'guest_invite_using_get_a_link_email_placeholder' => 'filesender-guest-get-a-link@localhost.localdomain',
 
     'client_calculate_sha256' => false,
+    'client_verify_sha256' => false,
+    'client_verify_encrypted_sha256' => false,
     
     // this is expensive so you want to want it to enable it
     'file_chunk_digest_verify_on_file_upload_complete' => false,
