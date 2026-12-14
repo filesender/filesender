@@ -56,7 +56,6 @@ class Autoloader
         'LogLevels' => 'constants/',
         'ReportFormats' => 'constants/',
         'DatabaseSchemaVersions' => 'constants/',
-        'DBConstantChunkDigestName' => 'constants/',
         'Storage' => 'storage/',
         'Storage*' => 'storage/',
 
