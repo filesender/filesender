@@ -62,8 +62,6 @@ $(function() {
 
     if( window.filesender.config.client_verify_sha256 ) {
         $('[data-action="verify"]').button().on('click', async function() {
-            //            e.stopPropagation();
-            //            auditlogs($(this).closest('tr').attr('data-id'));
             console.log("Check digests for a file...");
 
             var cryptapp = window.filesender.crypto_app();
