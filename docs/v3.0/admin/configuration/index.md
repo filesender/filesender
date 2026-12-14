@@ -378,14 +378,6 @@ Specific debugging options inclide allow_pages_log_invalid_page
 
 * [status_endpoint_enabled](#status_endpoint_enabled)
 
-### status_endpoint_enabled
-
-* __description:__ Enables `/status.php`, an endpoint that answers whether the instance can serve requests, for monitoring systems and container healthchecks.
-* __mandatory:__ no
-* __type:__ bool
-* __default:__ true
-* __available:__ since version 3.17
-* __comment:__ `GET /status.php` returns JSON with the version, whether the database answers and the storage figures, and answers 200 or 503 accordingly. `GET /status.php?format=prometheus` returns the same information in the Prometheus text format. The endpoint does not start a session and does not redirect to https, so a probe inside a container or behind a TLS terminator can use it directly. It is public by design; an installation that does not want the version and storage figures visible can turn it off.
 
 ## Webservices API
 
@@ -4646,6 +4638,16 @@ Changes are saved in config_overrides.json in the config directory.  The config.
      of leaving those testing code paths turned on during a git commit. Usable values for this are methods that start with
      testing_uploadRequestChange_ in the terasender worker object. These will selectively enable failure states on the client
      to test that it recovers from those if it is intended to do so.
+
+
+### status_endpoint_enabled
+
+* __description:__ Enables `/status.php`, an endpoint that answers whether the instance can serve requests, for monitoring systems and container healthchecks.
+* __mandatory:__ no
+* __type:__ bool
+* __default:__ false
+* __available:__ since version 3.17
+* __comment:__ `GET /status.php` returns JSON with the version, whether the database answers and the storage figures, and answers 200 or 503 accordingly. `GET /status.php?format=prometheus` returns the same information in the Prometheus text format. The endpoint does not start a session and does not redirect to https, so a probe inside a container or behind a TLS terminator can use it directly. It is public by design; an installation that does not want the version and storage figures visible can turn it off.
 
 
 <span style="background-color:orange">

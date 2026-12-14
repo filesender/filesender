@@ -81,7 +81,7 @@ $default = array(
     // Health and metrics endpoint at /status.php. Returns nothing beyond the
     // version, database reachability and storage figures, but it is public,
     // so an installation that does not want that can turn it off.
-    'status_endpoint_enabled' => true,
+    'status_endpoint_enabled' => false,
     'aup_default' => false,
     'aup_enabled' => false,
     'api_secret_aup_enabled' => false,
