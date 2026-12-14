@@ -184,6 +184,7 @@ $vfregex = str_replace('\\', '\\\\', $vfregex);
                 , session_expired_warning: "<?php echo Lang::tr('session_expired_warning')->out(); ?>"
                 , copy: "<?php echo Lang::tr('copy')->out(); ?>"
                 , digest_verification_failed: "<?php echo Lang::tr('digest_verification_failed')->out(); ?>"
+                , digest_verification_success: "<?php echo Lang::tr('digest_verification_success')->out(); ?>"
 	},
     
     clientlogs: {

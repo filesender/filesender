@@ -1231,8 +1231,6 @@ window.filesender.client = {
                 }
                 else
                 {
-                    console.log("AAA single file download");
-                    
                     // single file download
                     var dataid = ".file[data-id='" + ids[0] + "']";
                     var el = page.find(dataid);

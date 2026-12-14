@@ -60,7 +60,78 @@ $(function() {
 
     $('#check-all').click();
 
-    
+    if( window.filesender.config.client_verify_sha256 ) {
+        $('[data-action="verify"]').button().on('click', async function() {
+            //            e.stopPropagation();
+            //            auditlogs($(this).closest('tr').attr('data-id'));
+            console.log("Check!");
+
+            var fileid = $(this).closest('.file').attr('data-id');
+            console.log($(this));
+            console.log(fileid);
+
+            try {
+                // Opens the native picker and returns an array of FileSystemFileHandles
+                const [fileHandle] = await window.showOpenFilePicker({
+                    startIn: 'downloads',
+                    multiple: false,
+                });
+
+                const file = await fileHandle.getFile();
+                console.log('Selected file:', file.name);
+
+                var cryptapp = window.filesender.crypto_app();
+
+                console.log($('.file[data-id=' + fileid + '] .digests .digest' ));
+                var chunkmax = $('.file[data-id=' + fileid + '] .digests .digest' ).length;
+
+                console.log("chunkmax", chunkmax);
+                
+                var chunkid = 0;
+                for( chunkid=0; chunkid < chunkmax; chunkid++ ) {
+                    
+                    t = $('.file[data-id=' + fileid + '] .digests .digest' );
+                    var digest = $('.file[data-id=' + fileid + '] .digests  .digest[data-chunknumber="' + chunkid + '"]').text();
+                    var chunkstart = $('.file[data-id=' + fileid + '] .digests  .digest[data-chunknumber="' + chunkid + '"]').attr('data-chunkstart');
+                    var chunkend = $('.file[data-id=' + fileid + '] .digests  .digest[data-chunknumber="' + chunkid + '"]').attr('data-chunkend');
+
+                    console.log('t', t );
+                    console.log('digest', digest );
+
+                    console.log(file);
+                    var slicer = file.slice;
+                    var blob = file.slice(chunkstart, chunkend);
+
+                    console.log("chunk start", chunkstart );
+                    console.log("chunk end", chunkend );
+                    var expectedDigest = digest;
+                    var actualDigest   = await cryptapp.sha256Blob( blob );
+
+                    console.log("chunk", chunkid );
+                    console.log("expectedDigest ", expectedDigest );
+                    console.log("actualDigest ", actualDigest );
+
+                    if( expectedDigest != actualDigest ) {
+                        filesender.ui.alert('error',window.filesender.config.language.digest_verification_failed);
+                        return;
+                    }
+                    
+                }
+
+                filesender.ui.alert('success',
+                                    filesender.config.language.digest_verification_success,
+                                    function() {} );
+                
+                
+            } catch (err) {
+                // Throws an AbortError if the user cancels the dialog
+                if (err.name !== 'AbortError') {
+                    console.error(err);
+                }
+            }
+            
+        });
+    }    
     
     page.find('.script-links').on('click', function() {
         var encrypted = page.find('.file').attr('data-encrypted') == "1";
@@ -160,5 +231,6 @@ $(function() {
             copyToClipboard(fscli);
         });
 
+        
     });
 });
