@@ -925,3 +925,6 @@ $lang['your_invitation_was_sent_to'] = 'Your invitation was sent to';
 $lang['your_transfer_was_sent'] = 'Your transfer was sent to the following email addresses';
 $lang['digest_verification_failed'] = 'sha256 digest verification failed. Perhaps you did not select the same file that was downloaded, otherwise the file you have on disk is different to what was uploaded.';
 $lang['digest_verification_success'] = 'digests for local file are the same as those calculated by the person uploading it. The files are the SAME';
+$lang['select_downloaded_file_title'] = 'Select downloaded file';
+$lang['select_downloaded_file_digests_explanation'] = 'Please select the download for this file and FileSender will verify that the content has not changed for that file against the digest metadata supplied by the person uploading the file';
+

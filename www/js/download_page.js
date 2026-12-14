@@ -60,58 +60,67 @@ $(function() {
 
     $('#check-all').click();
 
+    var verifyDigestsFunction = async function( obj ) {
+        var cryptapp = window.filesender.crypto_app();
+        var fileid = obj.closest('.file').attr('data-id');
+
+        try {
+            // Opens the native picker and returns an array of FileSystemFileHandles
+            const [fileHandle] = await window.showOpenFilePicker({
+                startIn: 'downloads',
+                multiple: false,
+            });
+            const file = await fileHandle.getFile();
+            var chunkid = 0;
+            var chunkmax = $('.file[data-id=' + fileid + '] .digests .digest' ).length;
+
+            for( chunkid=0; chunkid < chunkmax; chunkid++ ) {
+                
+                t = $('.file[data-id=' + fileid + '] .digests .digest' );
+                var digest = $('.file[data-id=' + fileid + '] .digests  .digest[data-chunknumber="' + chunkid + '"]').text();
+                var chunkstart = $('.file[data-id=' + fileid + '] .digests  .digest[data-chunknumber="' + chunkid + '"]').attr('data-chunkstart');
+                var chunkend = $('.file[data-id=' + fileid + '] .digests  .digest[data-chunknumber="' + chunkid + '"]').attr('data-chunkend');
+
+                var blob = file.slice(chunkstart, chunkend);
+
+                var expectedDigest = digest;
+                var actualDigest   = await cryptapp.sha256Blob( blob );
+
+                console.log("client digest verification chunk", chunkid );
+                console.log("client digest verification expectedDigest ", expectedDigest );
+                console.log("client digest verification actualDigest ", actualDigest );
+
+                if( expectedDigest != actualDigest ) {
+                    filesender.ui.alert('error',window.filesender.config.language.digest_verification_failed);
+                    return;
+                }
+                
+            }
+
+            filesender.ui.alert('success',
+                                filesender.config.language.digest_verification_success,
+                                function() {} );
+            
+            
+        } catch (err) {
+            // Throws an AbortError if the user cancels the dialog
+            if (err.name !== 'AbortError') {
+                console.error(err);
+            }
+        }
+    };
+
     if( window.filesender.config.client_verify_sha256 ) {
         $('[data-action="verify"]').button().on('click', async function() {
             console.log("Check digests for a file...");
+            var obj = $(this);
 
-            var cryptapp = window.filesender.crypto_app();
-            var fileid = $(this).closest('.file').attr('data-id');
-
-            try {
-                // Opens the native picker and returns an array of FileSystemFileHandles
-                const [fileHandle] = await window.showOpenFilePicker({
-                    startIn: 'downloads',
-                    multiple: false,
-                });
-                const file = await fileHandle.getFile();
-                var chunkid = 0;
-                var chunkmax = $('.file[data-id=' + fileid + '] .digests .digest' ).length;
-
-                for( chunkid=0; chunkid < chunkmax; chunkid++ ) {
-                    
-                    t = $('.file[data-id=' + fileid + '] .digests .digest' );
-                    var digest = $('.file[data-id=' + fileid + '] .digests  .digest[data-chunknumber="' + chunkid + '"]').text();
-                    var chunkstart = $('.file[data-id=' + fileid + '] .digests  .digest[data-chunknumber="' + chunkid + '"]').attr('data-chunkstart');
-                    var chunkend = $('.file[data-id=' + fileid + '] .digests  .digest[data-chunknumber="' + chunkid + '"]').attr('data-chunkend');
-
-                    var blob = file.slice(chunkstart, chunkend);
-
-                    var expectedDigest = digest;
-                    var actualDigest   = await cryptapp.sha256Blob( blob );
-
-                    console.log("client digest verification chunk", chunkid );
-                    console.log("client digest verification expectedDigest ", expectedDigest );
-                    console.log("client digest verification actualDigest ", actualDigest );
-
-                    if( expectedDigest != actualDigest ) {
-                        filesender.ui.alert('error',window.filesender.config.language.digest_verification_failed);
-                        return;
-                    }
-                    
-                }
-
-                filesender.ui.alert('success',
-                                    filesender.config.language.digest_verification_success,
-                                    function() {} );
-                
-                
-            } catch (err) {
-                // Throws an AbortError if the user cancels the dialog
-                if (err.name !== 'AbortError') {
-                    console.error(err);
-                }
-            }
-            
+            filesender.ui.confirmTitle(lang.tr('select_downloaded_file_title'),
+                                       lang.tr('select_downloaded_file_digests_explanation'),
+                                               function() {
+                                                   verifyDigestsFunction(obj);
+                                               });
+                        
         });
     }    
     
