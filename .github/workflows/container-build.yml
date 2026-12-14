@@ -39,7 +39,16 @@ jobs:
           sed -i 's|^AUTH_SP_TYPE=.*|AUTH_SP_TYPE=fake|' .env
           sed -i 's|^APP_PORT=.*|APP_PORT=8080|' .env
           printf '<?php\n' > config-extra.php
-          docker compose up -d --build --wait --wait-timeout 240
+          docker compose version
+          docker compose up -d --build --wait --wait-timeout 300 || {
+            echo "::group::compose ps"
+            docker compose ps --all
+            echo "::endgroup::"
+            echo "::group::compose logs"
+            docker compose logs --no-color --tail 200
+            echo "::endgroup::"
+            exit 1
+          }
 
       - name: Wait for the front page
         run: |

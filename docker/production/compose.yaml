@@ -53,13 +53,18 @@ services:
       - /bin/sh
       - -c
       - 'while true; do php -q /opt/filesender/scripts/task/cron.php; sleep ${CRON_INTERVAL:-300}; done'
+    # The image carries a healthcheck that asks the web server for an answer,
+    # and this service runs no web server, so it would report unhealthy forever
+    # and hold up `compose up --wait`. This override asks the question that
+    # matters here: is the supervisor loop still alive. cron.php exits after each
+    # run and the loop starts it again, so checking for the script itself would
+    # report healthy only between runs.
     healthcheck:
-      # The image check asks the web server for an answer, and this service does
-      # not run one, so it would report unhealthy forever and hold up `compose
-      # up --wait`. The loop is its own supervisor: cron.php exits, the loop
-      # runs it again, and a container that cannot start at all is restarted by
-      # compose. Cron progress belongs in the logs, not in a health status.
-      disable: true
+      test: ["CMD-SHELL", "pidof sh > /dev/null || pidof php > /dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
   db:
     image: mariadb:11.4

@@ -30,18 +30,35 @@ fi
 # Wait for the database before rendering config and touching the schema.
 if [ -n "${DB_HOST:-}" ]; then
     tries=0
-    until php -r '
-        $h = getenv("DB_HOST"); $p = getenv("DB_PORT") ?: 3306;
-        $u = getenv("DB_USERNAME"); $w = getenv("DB_PASSWORD");
-        $c = @mysqli_connect($h, $u, $w, "", (int)$p);
-        exit($c ? 0 : 1);
-    ' 2>/dev/null; do
+    while :; do
+        # One line of output, either empty on success or the driver error. The
+        # exception handler is off so a refused login returns an error we can
+        # read instead of a fatal error with a stack trace.
+        if err=$(php -r '
+            mysqli_report(MYSQLI_REPORT_OFF);
+            $h = getenv("DB_HOST"); $p = getenv("DB_PORT") ?: 3306;
+            $u = getenv("DB_USERNAME"); $w = getenv("DB_PASSWORD");
+            $c = @mysqli_connect($h, $u, $w, "", (int)$p);
+            if (!$c) { fwrite(STDERR, mysqli_connect_error()); exit(1); }
+        ' 2>&1); then
+            break
+        fi
         tries=$((tries + 1))
-        if [ "$tries" -ge 60 ]; then
-            echo "database at ${DB_HOST} not reachable, giving up" >&2
+        case "$err" in
+            *"Access denied"*)
+                # The server answered, so waiting cannot help. Say what is wrong
+                # and stop, rather than retrying for two minutes and then
+                # claiming the database is unreachable.
+                echo "database at ${DB_HOST} refused the login: ${err}" >&2
+                echo "check DB_USERNAME and DB_PASSWORD in .env; on an existing volume they must match the credentials the database was created with" >&2
+                exit 1
+                ;;
+        esac
+        if [ "$tries" -ge 90 ]; then
+            echo "database at ${DB_HOST} not reachable after ${tries} tries: ${err}" >&2
             exit 1
         fi
-        echo "waiting for database at ${DB_HOST} (${tries}/60)"
+        echo "waiting for database at ${DB_HOST} (${tries}/90)"
         sleep 2
     done
 fi
