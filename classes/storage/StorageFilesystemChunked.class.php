@@ -36,12 +36,6 @@ if (!defined('FILESENDER_BASE')) {
 }
 
 /**
- * Generic Chunk exception so we can throw a specific exception with a message on failed writes
- */
-class ChunkWriteException extends \Exception {}
-
-
-/**
  *  Gives access to a file on the filesystem
  *
  *  This class stores the chunks that are sent as individual files
