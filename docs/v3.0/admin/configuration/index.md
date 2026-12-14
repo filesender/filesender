@@ -2044,6 +2044,14 @@ Inside of files_downloaded.mail.php for example
 * __available:__ since version 3.17
 * __comment:__ 
 
+### client_verify_sha256
+* __description:__  Have the client web browser verify the sha256 for chunks as it goes. This is for encrypted chunks only at the moment. These are stored in a database table for later verification.
+* __mandatory:__ no
+* __type:__ bool
+* __default:__ false
+* __available:__ since version 3.17
+* __comment:__ This should be more useful for plaintext uploads which will be added in the future.
+
 ### file_chunk_digest_verify_on_file_upload_complete
 * __description:__  After writing all the files the user has uploaded, read them all and verify the sha256 against the ones the user sent for every chunk of every file. This can be very slow but might be useful if you think you have failing storage.
 * __mandatory:__ no

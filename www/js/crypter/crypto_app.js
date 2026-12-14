@@ -722,7 +722,7 @@ window.filesender.crypto_app = function () {
         },
 
         
-        decryptBlob: function (chunkid,encryptedChunk, encryption_details, key, blobSink, callbackNext, callbackDone, callbackError) {
+        decryptBlob: async function (chunkid,encryptedChunk, encryption_details, key, blobSink, callbackNext, callbackDone, callbackError) {
             var $this = this;
             var key_version = encryption_details.key_version;
             var blobArray = [];
@@ -737,11 +737,38 @@ window.filesender.crypto_app = function () {
             }
             
             try {
-                console.log("AAABBBBCCCC file id " + $this.fileid );
+
+                if( window.filesender.config.client_verify_sha256 ) {
+                    
+                    console.log("AAABBBBCCCC chunkid " + chunkid + " file id " + $this.fileid );
+
+                    var fileid = $this.fileid;
+                    t = $('.file[data-id=' + fileid + '] .digests .digest' );
+                    var digest = $('.file[data-id=' + fileid + '] .digests  .digest[data-chunknumber="' + chunkid + '"]').text();
+                    
+                    console.log("AAABBBBCCCC t " + t );
+                    console.log("AAABBBBCCCC digest " + digest );
+                    console.log(t);
+                    console.log(digest);
+
+                    console.log("AAAAAAAA TYPE");
+                    console.log(typeof (encryptedChunk.data));
+                    var expectedDigest = digest;
+                    // The SHA256 for a crypted chunk is over the crypted data
+                    // with the iv prepended. We have to pass the same construct
+                    // to the hash to get the same result.
+                    var complete = window.filesender.crypto_common().joinIvAndData( encryptedChunk.iv,
+                                                                                    encryptedChunk.data );
+                    var actualDigest = await $this.sha256ArrayBuffer( complete );
+                    console.log("AAABBBBCCCC expected " + expectedDigest );
+                    console.log("AAABBBBCCCC actual   " + actualDigest );
+
+                    if( expectedDigest != actualDigest ) {
+                        throw({message: window.filesender.config.language.digest_verification_failed,
+                               details: { chunk: chunkid, file: fileid }});
+                    }
+                }
                 
-                t = $('.file[data-id=' + $this.fileid + '] .digests .digest ' );
-                console.log("AAABBBBCCCC t " + t );
-                console.log(t);
                 var value = encryptedChunk;
                 var decryptParams = {
                     // See the comment for encryptParams above for info.
@@ -1161,6 +1188,8 @@ window.filesender.crypto_app = function () {
                 window.filesender.crypto_app_downloading = false;
                 var msg = window.filesender.config.language.file_encryption_wrong_password;
 
+                console.log("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA cbe ");
+                console.log(error);
                 if( error && error.name != "OperationError" ) {
                     if( error && error.message && error.message != "" ) {
                         msg = error.message;
@@ -1172,6 +1201,9 @@ window.filesender.crypto_app = function () {
                     progress.html( msg );
                 }
                 if( msg == window.filesender.config.language.file_encryption_wrong_password ) {
+                    filesender.terasender.stop();
+                }
+                if( msg == window.filesender.config.language.digest_verification_failed ) {
                     filesender.terasender.stop();
                 }
                 blobSink.error( error );
@@ -1820,6 +1852,18 @@ window.filesender.crypto_app = function () {
             const bytes = Uint8Array.fromBase64(b64);
             const ret = new TextDecoder().decode(bytes);
             return ret;
+        },
+
+        sha256ArrayBuffer: async function( ab ) {
+            contentHash = await crypto.subtle.digest('SHA-256', ab);
+            hashArray = Array.from(new Uint8Array(contentHash));
+            hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            return hashHex;
+        },
+        sha256Blob: async function( blob ) {
+            var ab = await blob.arrayBuffer();
+            var r = await this.sha256ArrayBuffer(ab);
+            return r;
         },
     };
 };
