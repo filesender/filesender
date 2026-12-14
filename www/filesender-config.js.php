@@ -230,6 +230,7 @@ $vfregex = str_replace('\\', '\\\\', $vfregex);
  
     client_calculate_sha256: <?php echo value_to_TF(Config::get('client_calculate_sha256'))  ?>,
     client_verify_sha256: <?php echo value_to_TF(Config::get('client_verify_sha256'))  ?>,
+    client_verify_encrypted_sha256: <?php echo value_to_TF(Config::get('client_verify_encrypted_sha256'))  ?>,
 
     guest_can_be_made_to_link: <?php echo value_to_TF(Config::get('guest_can_be_made_to_link'))  ?>,
 

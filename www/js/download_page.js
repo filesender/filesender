@@ -64,11 +64,10 @@ $(function() {
         $('[data-action="verify"]').button().on('click', async function() {
             //            e.stopPropagation();
             //            auditlogs($(this).closest('tr').attr('data-id'));
-            console.log("Check!");
+            console.log("Check digests for a file...");
 
+            var cryptapp = window.filesender.crypto_app();
             var fileid = $(this).closest('.file').attr('data-id');
-            console.log($(this));
-            console.log(fileid);
 
             try {
                 // Opens the native picker and returns an array of FileSystemFileHandles
@@ -76,18 +75,10 @@ $(function() {
                     startIn: 'downloads',
                     multiple: false,
                 });
-
                 const file = await fileHandle.getFile();
-                console.log('Selected file:', file.name);
-
-                var cryptapp = window.filesender.crypto_app();
-
-                console.log($('.file[data-id=' + fileid + '] .digests .digest' ));
+                var chunkid = 0;
                 var chunkmax = $('.file[data-id=' + fileid + '] .digests .digest' ).length;
 
-                console.log("chunkmax", chunkmax);
-                
-                var chunkid = 0;
                 for( chunkid=0; chunkid < chunkmax; chunkid++ ) {
                     
                     t = $('.file[data-id=' + fileid + '] .digests .digest' );
@@ -95,21 +86,14 @@ $(function() {
                     var chunkstart = $('.file[data-id=' + fileid + '] .digests  .digest[data-chunknumber="' + chunkid + '"]').attr('data-chunkstart');
                     var chunkend = $('.file[data-id=' + fileid + '] .digests  .digest[data-chunknumber="' + chunkid + '"]').attr('data-chunkend');
 
-                    console.log('t', t );
-                    console.log('digest', digest );
-
-                    console.log(file);
-                    var slicer = file.slice;
                     var blob = file.slice(chunkstart, chunkend);
 
-                    console.log("chunk start", chunkstart );
-                    console.log("chunk end", chunkend );
                     var expectedDigest = digest;
                     var actualDigest   = await cryptapp.sha256Blob( blob );
 
-                    console.log("chunk", chunkid );
-                    console.log("expectedDigest ", expectedDigest );
-                    console.log("actualDigest ", actualDigest );
+                    console.log("client digest verification chunk", chunkid );
+                    console.log("client digest verification expectedDigest ", expectedDigest );
+                    console.log("client digest verification actualDigest ", actualDigest );
 
                     if( expectedDigest != actualDigest ) {
                         filesender.ui.alert('error',window.filesender.config.language.digest_verification_failed);

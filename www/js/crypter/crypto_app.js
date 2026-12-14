@@ -738,21 +738,12 @@ window.filesender.crypto_app = function () {
             
             try {
 
-                if( window.filesender.config.client_verify_sha256 ) {
+                if( window.filesender.config.client_verify_encrypted_sha256 ) {
                     
-                    console.log("AAABBBBCCCC chunkid " + chunkid + " file id " + $this.fileid );
-
                     var fileid = $this.fileid;
                     t = $('.file[data-id=' + fileid + '] .digests .digest' );
                     var digest = $('.file[data-id=' + fileid + '] .digests  .digest[data-chunknumber="' + chunkid + '"]').text();
                     
-                    console.log("AAABBBBCCCC t " + t );
-                    console.log("AAABBBBCCCC digest " + digest );
-                    console.log(t);
-                    console.log(digest);
-
-                    console.log("AAAAAAAA TYPE");
-                    console.log(typeof (encryptedChunk.data));
                     var expectedDigest = digest;
                     // The SHA256 for a crypted chunk is over the crypted data
                     // with the iv prepended. We have to pass the same construct
@@ -760,8 +751,9 @@ window.filesender.crypto_app = function () {
                     var complete = window.filesender.crypto_common().joinIvAndData( encryptedChunk.iv,
                                                                                     encryptedChunk.data );
                     var actualDigest = await $this.sha256ArrayBuffer( complete );
-                    console.log("AAABBBBCCCC expected " + expectedDigest );
-                    console.log("AAABBBBCCCC actual   " + actualDigest );
+                    console.log("client_verify_encrypted_sha256 chunkid " + chunkid );
+                    console.log("client_verify_encrypted_sha256 expected " + expectedDigest );
+                    console.log("client_verify_encrypted_sha256 actual   " + actualDigest );
 
                     if( expectedDigest != actualDigest ) {
                         throw({message: window.filesender.config.language.digest_verification_failed,
@@ -1188,8 +1180,6 @@ window.filesender.crypto_app = function () {
                 window.filesender.crypto_app_downloading = false;
                 var msg = window.filesender.config.language.file_encryption_wrong_password;
 
-                console.log("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA cbe ");
-                console.log(error);
                 if( error && error.name != "OperationError" ) {
                     if( error && error.message && error.message != "" ) {
                         msg = error.message;
@@ -1257,8 +1247,6 @@ window.filesender.crypto_app = function () {
                             transfer.encryption = 1;
 
                             var decryptCallback = function( job ) {
-                                console.log("AAA file id " + job.fileid );
-                                console.log(job);
                                 $this.fileid = job.fileid;
 
                                 $this.decryptBlob(
