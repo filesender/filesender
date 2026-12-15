@@ -183,8 +183,8 @@ $default = array(
     'storage_filesystem_ignore_disk_full_check' => false,
     // Digest stored per file after the upload finished. The digest covers the
     // stored bytes, which is the ciphertext for encrypted transfers. Set the
-    // algorithm to 'none' to turn the computation off.
-    'file_hash_algorithm' => 'sha256',
+    // algorithm to 'none' to turn the computation off. Or sha256 to enable it.
+    'file_hash_algorithm' => 'none',
     // How many missing digests a single cron run computes. Reading the data
     // back costs I/O, so this is bounded on purpose.
     'file_hash_cron_limit' => 10,

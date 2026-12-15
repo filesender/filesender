@@ -973,11 +973,11 @@ $config['valid_filename_regex'] = '^['."\u{2010}-\u{2027}\u{2030}-\u{205F}\u{207
 
 ### file_hash_algorithm
 
-* __description:__ Digest algorithm used to store a checksum of every uploaded file. The digest is computed by the cron task after the upload finished and is shown to the recipient on the download page and through the REST interface.
+* __description:__ If you want to enable this feature set the digest algorithm to use to store a checksum of every uploaded file. If enabled, the digest is computed by the cron task after the upload finished and is shown to the recipient on the download page and through the REST interface.
 * __mandatory:__ no
 * __type:__ string
-* __permissible values:__ any algorithm reported by `hash_algos()`, or `none`
-* __default:__ sha256
+* __permissible values:__ [example: sha256] or any algorithm reported by `hash_algos()`, or `none`
+* __default:__ none
 * __available:__ since version 3.17
 * __comment:__ The digest covers the bytes as they are stored, so for an encrypted transfer it is the ciphertext. The server never has the key and must not have it, which means the value can be compared against a local file only for transfers that were not encrypted. Computing costs one additional read of the data, which is why it runs in cron rather than during the upload. Set this to `none` to turn it off.
 
