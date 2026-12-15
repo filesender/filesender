@@ -493,6 +493,12 @@ class Config
                 self::$parameters['performance_allow_direct_copy_from_put_to_disk'] = false;
             }
         }
+
+        // allow an alias
+        if( "" === Config::get('file_hash_algorithm')) {
+            self::$parameters['file_hash_algorithm'] = 'none';
+        }
+            
         
         
         // verify classes are happy

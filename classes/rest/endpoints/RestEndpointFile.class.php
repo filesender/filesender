@@ -55,7 +55,10 @@ class RestEndpointFile extends RestEndpoint
             'puid' => $file->puid,
             'name' => $file->path,
             'size' => $file->size,
-            'sha1' => $file->sha1
+            'sha1' => $file->sha1,
+            // Digest of the stored bytes, null until the cron computed it.
+            'hash' => $file->hash,
+            'hash_algorithm' => $file->hash_algorithm
         );
     }
     
