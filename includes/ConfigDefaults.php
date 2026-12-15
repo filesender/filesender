@@ -592,6 +592,16 @@ $default = array(
             'advanced' => true,
             'default' => false
         ),
+        // Whether a transfer a guest uploads through this invitation is listed
+        // in the My Transfers page of the person who issued the invitation.
+        // The transfer belongs to the guest; showing it to the inviter is a
+        // convenience that some deployments want and others must not have.
+        // see also config.user_can_only_view_guest_transfers_shared_with_them
+        'guest_transfer_shown_to_user_who_invited_guest' => array(
+            'available' => true,
+            'advanced' => true,
+            'default' => true
+        ),
         'email_guest_created' => array(
             'available' => false,
             'advanced' => true,
