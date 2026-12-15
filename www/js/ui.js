@@ -1058,6 +1058,31 @@ $(function() {
         $(".download_decryption_disabled").show();
     }
 
+    // The back links are anchors without an href, so they are reachable with
+    // the keyboard only if they say so and react to Enter and Space.
+    $('#fs-back-link').on('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            $(this).trigger('click');
+        }
+    });
+
+    // Bootbox gives a dialog its role and aria-modal, but no name, and its
+    // close control is an icon only. A screen reader then announces a dialog
+    // and a button without text. Both are set here once, for every dialog.
+    var fsDialogCounter = 0;
+    $(document).on('shown.bs.modal', '.bootbox', function () {
+        var dialog = $(this);
+        var title = dialog.find('.modal-title').first();
+        if (title.length && title.text().trim()) {
+            if (!title.attr('id')) {
+                fsDialogCounter++;
+                title.attr('id', 'fs-dialog-title-' + fsDialogCounter);
+            }
+            dialog.attr('aria-labelledby', title.attr('id'));
+        }
+        dialog.find('.bootbox-close-button').attr('aria-label', lang.tr('close').toString());
+    });
     $('#fs-back-link').on('click', () => {
         history.back();
     })

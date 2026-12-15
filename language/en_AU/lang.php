@@ -673,6 +673,7 @@ $lang['service_aup_terms_accepted'] = 'Service level Acceptable User Terms have 
 $lang['session_expired_warning'] = 'Your session has expired. Please logon to contiunue.';
 $lang['set_default_guest_expire_days'] = 'Overwrite guest expire days';
 $lang['set_user_guest_expiry_default_days'] = 'how many days new guests are live for this user';
+$lang['skip_to_content'] = 'Skip to main content';
 $lang['show_advanced_settings'] = 'Show advanced settings';
 $lang['show_client_logs'] = 'Show client logs';
 $lang['show_details'] = 'Show details';

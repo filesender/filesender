@@ -17,8 +17,12 @@
   display: flex;
 }
 
-.fs-transfer__list h6 {
+.fs-transfer__list h2 {
   width: 100%;
+  font-size: 1rem !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  margin-top: 0;
   padding: var(--fs-spacing-5x) var(--fs-spacing-5x) var(--fs-spacing-2x) var(--fs-spacing-5x) !important;
   border-bottom: 1px solid var(--fs-gray-300);
   background: var(--fs-hightlight-bg);
@@ -233,7 +237,10 @@
   margin-top: var(--fs-spacing-9x);
 }
 
-.fs-transfer__send-options h5 {
+.fs-transfer__send-options h2 {
+  font-size: 1.25rem !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
   margin-bottom: var(--fs-spacing-3x);
 }
 
@@ -274,7 +281,10 @@
   margin-top: var(--fs-spacing-9x);
 }
 
-.fs-transfer__upload-detail h5 {
+.fs-transfer__upload-detail h2 {
+  font-size: 1.25rem !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
   margin-bottom: var(--fs-spacing-3x);
 }
 
@@ -395,7 +405,7 @@
     padding: var(--fs-spacing-base);
     margin-top: var(--fs-spacing-2x);
   }
-  .fs-transfer__list h6 {
+  .fs-transfer__list h2 {
     padding: var(--fs-spacing-2x) var(--fs-spacing-base) var(--fs-spacing-base) var(--fs-spacing-base) !important;
     font-size: 0.9rem;
   }
@@ -446,7 +456,7 @@
     margin-top: var(--fs-spacing-3x);
   }
 
-  .fs-transfer__list h6 {
+  .fs-transfer__list h2 {
     padding: var(--fs-spacing-3x) var(--fs-spacing-2x) var(--fs-spacing-2x) var(--fs-spacing-2x) !important;
     font-size: 1.2rem;
   }

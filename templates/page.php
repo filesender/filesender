@@ -1,5 +1,5 @@
 <!-- New UI main container - BEGIN -->
-<main>
+<main id="main-content" tabindex="-1">
     <div id="page" class="<?php echo GUI::currentPage() ?>_page">
 
         <noscript>
