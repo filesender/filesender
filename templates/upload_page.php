@@ -234,6 +234,15 @@ $displayoption = function( $name, $cfg, $disable = false, $forcedOption = false,
 if( $encryption_mandatory ) {
     $encryption_checkbox_checked = ' checked="checked"  disabled="disabled" ';
     $encryption_checkbox_classes = '';
+} elseif( !Auth::isGuest() && Auth::user()->save_transfer_preferences ) {
+    // The transfer options a user chose last time are reapplied to the next
+    // transfer when they asked for that. Encryption is not one of the options
+    // Transfer::availableOptions() carries, so it has to be restored here.
+    // The password itself is never stored, the user still has to enter it.
+    $saved_transfer_options = (array) Auth::user()->transfer_preferences;
+    if( !empty($saved_transfer_options['encryption']) ) {
+        $encryption_checkbox_checked = ' checked="checked" ';
+    }
 }
 
 if(Auth::isGuest()) {
