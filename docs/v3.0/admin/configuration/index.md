@@ -2803,7 +2803,8 @@ This is only for old, existing transfers which have no roundtriptoken set.
 	* __email_guest_created_receipt:__ send the guest invitation owner an email when the guest voucher is created.
 	* __email_guest_expired:__ send the guest an email when the guest voucher is expired.
 	* __guest\_upload\_expire\_is\_guest\_expire:__ [optional] Try to set the default transfer expire time to the guest expire time if it is close enough.
-        * __guest\_upload\_expire\_read\_only:__ [optional] Guest can not change the expire time for a transfer.
+	* __guest\_upload\_expire\_read\_only:__ [optional] Guest can not change the expire time for a transfer.
+	* __guest\_transfer\_shown_to\_user\_who\_invited\_guest:__ [optional] default false. If `user_can_only_view_guest_transfers_shared_with_them` is false (the default), then allow a user to set if they can see a guest's tranfers or not.
 
 * __*Configuration example:*__
 
@@ -2817,7 +2818,8 @@ This is only for old, existing transfers which have no roundtriptoken set.
 				'available' => true,
 				'advanced' => true,
 				'default' => false
-			)
+			),
+            // see includes/ConfigDefaults for more.
 		);
 
 ### guest_options_to_force_to_top_array
@@ -2919,6 +2921,9 @@ This conflicts with the code in 'advanced' => false but is a hard coded option t
 * __comment:__ if set to true a user will only see uploads for their guests where the can_only_send_to_me was set
   when the guest was invited or when the guest uploads the file and explicitly includes the user in the recipients.
   This may be updated in the future if we wish to force a 'must also send to me' option when inviting some guests.
+  See also `guest_options / guest_transfer_shown_to_user_who_invited_guest` if you want to leave this at the default 
+  value of `false` but also all individual users to set if they can see their guests uploads. If this is set to `true`
+  it will override the guest_option at time of upload so a user can not see guest uploads.
 
 ### guest_create_limit_per_day
 

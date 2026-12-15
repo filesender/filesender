@@ -651,10 +651,14 @@ class Transfer extends DBObject
             // The transfer belongs to the guest. Whether the person who issued
             // the invitation also sees it in their own list is an invitation
             // option, not something to assume.
-            $transfer->guest_transfer_shown_to_user_who_invited_guest =
-                (bool)$transfer->guest->getOption(
-                    GuestOptions::GUEST_TRANSFER_SHOWN_TO_USER_WHO_INVITED_GUEST
-                );
+            if( Config::isTrue('user_can_only_view_guest_transfers_shared_with_them')) {
+                $transfer->guest_transfer_shown_to_user_who_invited_guest = false;
+            } else {
+                $transfer->guest_transfer_shown_to_user_who_invited_guest =
+                    (bool)$transfer->guest->getOption(
+                        GuestOptions::GUEST_TRANSFER_SHOWN_TO_USER_WHO_INVITED_GUEST
+                    );
+            }
         } elseif (!Auth::isRemote()) {
             // Check that sender address is in the user's addresses unless remote
             if (!in_array($user_email, Auth::user()->email_addresses)) {
