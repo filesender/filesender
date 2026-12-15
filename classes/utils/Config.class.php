@@ -475,7 +475,6 @@ class Config
             }
         }
 
-        self::$parameters['client_calculate_sha256'] = false;
         if (Config::isTrue('storage_filesystem_hash_check')) {
             if(Config::isTrue('performance_allow_direct_copy_from_put_to_disk')) {
                 self::$parameters['client_calculate_sha256'] = true;
@@ -537,43 +536,6 @@ class Config
         echo "longer configuration validation has passed\n";
     }
             
-    /**
-     * Get virtualhosts list
-     *
-     * @return array virtualhosts names
-     */
-    public static function getVirtualhosts()
-    {
-        $virtualhosts = array();
-        foreach (scandir(FILESENDER_BASE.'/config') as $item) {
-            if (!preg_match('`^(.+)\.conf\.php$`', $item, $match)) {
-                continue;
-            }
-            $virtualhosts[] = $match[1];
-        }
-        return $virtualhosts;
-    }
-    
-    /**
-     * Run code for each virtualhost (allow usage of Config class in sub code)
-     *
-     * @param callable $callback code called for each virtualhost
-     */
-    public static function callUponVirtualhosts($callback)
-    {
-        $virtualhosts = self::getVirtualhosts();
-        
-        if (count($virtualhosts)) { // Using virtualhosts
-            foreach ($virtualhosts as $name) {
-                self::load($name);
-                $callback();
-            }
-        } else { // Not using virtualhosts
-            self::load();
-            $callback();
-        }
-    }
-
     /**
      * Evaluate runtime configuration parameters (main scope function names are not proccessed)
      */

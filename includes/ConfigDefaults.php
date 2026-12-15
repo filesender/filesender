@@ -79,6 +79,10 @@ $default = array(
 
     'cli_client_from_github' => true,
 
+    // Health and metrics endpoint at /status.php. Returns nothing beyond the
+    // version, database reachability and storage figures, but it is public,
+    // so an installation that does not want that can turn it off.
+    'status_endpoint_enabled' => false,
     'aup_default' => false,
     'aup_enabled' => false,
     'api_secret_aup_enabled' => false,
@@ -91,6 +95,12 @@ $default = array(
     'mime_type_regex' => '^[-a-zA-Z0-9/; ]*$',
     'mime_type_default' => 'application/octet-stream',
 
+    // Maximum number of completed downloads before a transfer is treated as
+    // expired. 0 means no limit. This is the upper bound a user may pick.
+    'max_transfer_downloads' => 0,
+    // Value preselected in the upload form, 0 means the transfer expires on
+    // time only.
+    'default_transfer_downloads' => 0,
     'max_transfer_size' => 107374182400,
     'max_transfer_recipients' => 50,
     'max_transfer_files' => 30,
@@ -149,6 +159,7 @@ $default = array(
     'terasender_worker_max_chunk_retries' => 20,
     'terasender_worker_xhr_timeout' => 3600000, // in ms, 1 hour for a chunk to complete by default.
     'terasender_worker_start_must_complete_within_ms' => 180000, // in ms, 3 minutes by default.
+    'terasender_worker_progress_timeout' => 300000, // in ms, 5 minutes without progress from a worker before its chunk job is re-allocated (issue #2893).
     'stalling_detection' => false,
 
     'crypto_pbkdf2_dialog_enabled' => true,          // display a dialog after delay_to_show_dialog ms
@@ -548,7 +559,13 @@ $default = array(
 
     'guest_can_be_made_to_link' => false,
     'guest_invite_using_get_a_link_email_placeholder' => 'filesender-guest-get-a-link@localhost.localdomain',
+
+    'client_calculate_sha256' => false,
+    'client_verify_sha256' => false,
+    'client_verify_encrypted_sha256' => false,
     
+    // this is expensive so you want to want it to enable it
+    'file_chunk_digest_verify_on_file_upload_complete' => false,
     
     'guest_options' => array(
         'email_upload_started' => array(
@@ -575,6 +592,16 @@ $default = array(
             'available' => true,
             'advanced' => true,
             'default' => false
+        ),
+        // Whether a transfer a guest uploads through this invitation is listed
+        // in the My Transfers page of the person who issued the invitation.
+        // The transfer belongs to the guest; showing it to the inviter is a
+        // convenience that some deployments want and others must not have.
+        // see also config.user_can_only_view_guest_transfers_shared_with_them
+        'guest_transfer_shown_to_user_who_invited_guest' => array(
+            'available' => true,
+            'advanced' => true,
+            'default' => true
         ),
         'email_guest_created' => array(
             'available' => false,

@@ -9,7 +9,7 @@
                 <div class="fs-base-page__header">
                     <?php
                     if (Auth::isAuthenticated()) {
-                        echo "<a id='fs-back-link' class='fs-link fs-link--circle'>
+                        echo "<a id='fs-back-link' class='fs-link fs-link--circle' role='button' tabindex='0' aria-label='{tr:back}'>
                                 <i class='fa fa-angle-left'></i>
                             </a>";
                     }

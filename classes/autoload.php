@@ -56,7 +56,6 @@ class Autoloader
         'LogLevels' => 'constants/',
         'ReportFormats' => 'constants/',
         'DatabaseSchemaVersions' => 'constants/',
-        
         'Storage' => 'storage/',
         'Storage*' => 'storage/',
 
@@ -71,6 +70,7 @@ class Autoloader
         'CollectionTree' => 'data/',
         'Transfer' => 'data/',
         'File' => 'data/',
+        'FileChunkDigest' => 'data/',
         'ShredFile' => 'data/',
         'Recipient' => 'data/',
         'Guest' => 'data/',

@@ -184,6 +184,23 @@ class FileTest extends CommonDatabaseTestCase {
 
         return $fileId;
     }
+
+    /**
+     * Function used to test that a short chunk upload to the filesystem storage
+     * is reported with a ChunkWriteException
+     *
+     * @depends testCreate
+     */
+    #[Depends('testCreate')]
+    public function testWriteChunkDelayedShortChunk($fileId) {
+        $this->assertTrue($fileId > 0);
+
+        $file = File::fromId($fileId);
+
+        // php://input is empty here, so fewer bytes arrive than the chunk size
+        $this->expectException(ChunkWriteException::class);
+        StorageFilesystem::writeChunkDelayed($file, 1024, 0);
+    }
  
     
     /**

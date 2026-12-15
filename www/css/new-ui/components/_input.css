@@ -78,7 +78,8 @@
 .fs-input-group input:focus-visible,
 .fs-input-group textarea:focus-visible {
   border: 1px solid var(--fs-accent);
-  outline: none;
+  outline: 2px solid var(--fs-accent);
+  outline-offset: 2px;
 }
 
 .fs-input-group input {

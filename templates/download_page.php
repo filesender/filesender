@@ -285,12 +285,35 @@ $formatFileSizeForDisplayQ = function( $filesz ) use ($hasEncryptedMetadata)
                                             <div>
                                                 <span class="name"><?php echo Template::Q($file->path) ?></span>
                                                 <span class="size"><?php echo $formatFileSizeForDisplayQ($file->size) ?></span>
+                                                <?php if(FileChunkDigest::enabledVerify() && $file->have_chunk_digests) { ?>
+                                                    <span class="digest" title="<?php echo Template::Q($file->getHashOfHashes()) ?>">
+                                                        &nbsp;ChunkedSha256</span>
+                                                    <span class="digests" hidden >
+                                                        <?php
+                                                        $digests = FileChunkDigest::fromFile($file);
+                                                        foreach ($digests as $o) {
+                                                            $chunkstart = $o->chunkstart;
+                                                            $chunkend = $o->chunkend;
+                                                            $chunknumber = $o->chunknumber;
+                                                            $digest = Template::Q($o->digest);
+                                                            ?>
+<span class="digest" data-chunknumber="<?= $chunknumber ?>" data-chunkstart="<?= $chunkstart ?>" data-chunkend="<?= $chunkend ?>" ><?= $digest ?></span>
+                                                            <?php 
+                                                        }
+                                                        ?>
+                                                    </span>
+                                                <?php } ?>
                                                 <span class="downloadprogress"></span>
                                                 <span class="remove stage1">
                                                     <a rel="nofollow" href="<?php echo empty($downloadLinks[$file->id]) ? '#' : Template::Q($downloadLinks[$file->id]) ?>" class="fs-button fs-button--small fs-button--transparent fs-button--info fs-button--no-text download" title="{tr:download_file}">
                                                         <i class="fa fa-download"></i>
                                                     </a>
                                                 </span>
+                                                <?php if(FileChunkDigest::enabledVerify() && $file->have_chunk_digests) { ?>
+                                                <button data-action="verify" type="button" class="verify-button fs-button fs-button--circle fs-button--no-text    verify" title="{tr:verify_file}">
+                                                    <i class="fa fa-check" ></i>
+                                                </button>
+                                                <?php } ?>
                                             </div>
                                         </td>
                                     </tr>

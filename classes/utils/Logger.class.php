@@ -606,6 +606,21 @@ class Logger
                 $transfer = $target->transfer;
                 $transfer->download_count++;
                 $transfer->save();
+
+                // A transfer that has just used up its downloads is closed
+                // here rather than at the next cron run: with a daily cron it
+                // would stay downloadable in the listing for up to a day after
+                // its last allowed download. The cron sweep stays as it is,
+                // for anything that reaches the limit another way.
+                if ($transfer->download_limit > 0
+                        && $transfer->download_count >= $transfer->download_limit
+                        && $transfer->status == TransferStatuses::AVAILABLE) {
+                    try {
+                        $transfer->close(false);
+                    } catch (Exception $e) {
+                        Logger::warn('could not close the transfer at its download limit: '.$e->getMessage());
+                    }
+                }
             }
         }
         if( $logEvent == LogEventTypes::DOWNLOAD_ENDED ) {

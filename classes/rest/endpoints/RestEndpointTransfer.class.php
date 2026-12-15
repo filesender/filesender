@@ -70,6 +70,8 @@ class RestEndpointTransfer extends RestEndpoint
             'message' => $transfer->message,
             'created' => RestUtilities::formatDate($transfer->created),
             'expires' => RestUtilities::formatDate($transfer->expires),
+            'download_limit' => (int)$transfer->download_limit,
+            'download_count' => (int)$transfer->download_count,
             'expiry_date_extension' => $transfer->expiry_date_extension,
             'options' => $options,
             'salt' => $transfer->salt,
@@ -565,6 +567,11 @@ class RestEndpointTransfer extends RestEndpoint
                     "transfer.encrypted_metadata",
                     $data->encrypted_metadata,
                     "|^[-A-Za-z0-9+/]*={0,3}$|"  );
+
+                if(isset($data->download_limit)) {
+                    $data->download_limit = Validate::filter_var_number(
+                        "download_limit", $data->download_limit );
+                }
                 
                 foreach ($data->files as $d) {
                     $d->name = Validate::filter_var_regex_log(
@@ -853,12 +860,18 @@ class RestEndpointTransfer extends RestEndpoint
             }
 
             // See if the user who invited this guest should be able to see
-            // this particular transfer from the guest.
+            // this particular transfer from the guest. The invitation carries
+            // the answer, the site wide setting can only restrict it further.
             $guest_transfer_shown_to_user_who_invited_guest = true;
             if (Auth::isGuest()) {
 
+                $guest_transfer_shown_to_user_who_invited_guest = (bool)$guest->getOption(
+                    GuestOptions::GUEST_TRANSFER_SHOWN_TO_USER_WHO_INVITED_GUEST
+                );
+
                 $user_can_only_view_guest_transfers_shared_with_them = Config::get('user_can_only_view_guest_transfers_shared_with_them');
-                if( $user_can_only_view_guest_transfers_shared_with_them ) {
+                if( $guest_transfer_shown_to_user_who_invited_guest
+                    && $user_can_only_view_guest_transfers_shared_with_them ) {
                     if( !$guest->getOption(GuestOptions::CAN_ONLY_SEND_TO_ME)) {
                         $user_who_invited_guest_in_recipients = false;
                         foreach ($data->recipients as $email) {
@@ -878,6 +891,25 @@ class RestEndpointTransfer extends RestEndpoint
             $transfer = Transfer::create($expires, $guest ? $guest->email : $data->from);
 
             $transfer->guest_transfer_shown_to_user_who_invited_guest = $guest_transfer_shown_to_user_who_invited_guest;
+
+            // A transfer can expire after a number of downloads as well as
+            // after a date. The site may cap what a user is allowed to ask for.
+            $max_downloads = (int)Config::get('max_transfer_downloads');
+            $download_limit = isset($data->download_limit)
+                ? (int)$data->download_limit
+                : (int)Config::get('default_transfer_downloads');
+
+            if ($download_limit < 0) {
+                $download_limit = 0;
+            }
+
+            // A site wide cap wins over what a single user asked for, and
+            // zero (no limit) is above any cap.
+            if ($max_downloads > 0 && ($download_limit === 0 || $download_limit > $max_downloads)) {
+                $download_limit = $max_downloads;
+            }
+
+            $transfer->download_limit = $download_limit;
             
             // Set additional data
             if (Config::get('transfer_recipients_lang_selector_enabled') && $data->lang) {

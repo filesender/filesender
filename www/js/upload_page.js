@@ -1534,6 +1534,11 @@ filesender.ui.startUpload = function() {
             this.transfer.expires = Math.floor(expiresDate.getTime() / 1000);
         }
 
+        if(filesender.ui.nodes.download_limit.length) {
+            var dl = parseInt(filesender.ui.nodes.download_limit.val(), 10);
+            this.transfer.download_limit = (isNaN(dl) || dl < 0) ? 0 : dl;
+        }
+
         if(filesender.ui.nodes.from.length)
             this.transfer.from = filesender.ui.nodes.from.val();
 
@@ -2234,6 +2239,7 @@ $(function() {
         aup: form.find('input[name="aup"]'),
         aupshowhide: form.find('#aupshowhide'),
         expires: form.find('#expires'),
+        download_limit: form.find('#download_limit'),
         options: {
             get_a_link: form.find('input[id="get_a_link"]'),
             hide_sender_email: form.find('input[name="hide_sender_email"]'),

@@ -38,7 +38,8 @@
 
 .fs-select select:focus, .fs-select select:focus-visible {
   border: 1px solid var(--fs-accent);
-  outline: none;
+  outline: 2px solid var(--fs-accent);
+  outline-offset: 2px;
 }
 
 .fs-select--oval select {

@@ -214,14 +214,23 @@ var terasender_worker = {
                 // When bad things happen
                 //
                 oReq.addEventListener("error", function(evt) {
-                    $this.log("worker error");
-                    this.log("oReq error: " + evt.toString());
-                    transferError(lang.tr('download_error').out());
+                    $this.log("worker error, re-requesting chunk " + chunkid);
+                    $this.recv_send_attempts = (1 * ($this.recv_send_attempts || 0)) + 1;
+                    if( $this.recv_send_attempts < window.filesender.config.terasender_worker_max_chunk_retries ) {
+                        setTimeout(function() { $this.executeJob($this.job); }, 1000);
+                    } else {
+                        transferError(lang.tr('download_error').out());
+                    }
                     return;
                 });
                 oReq.addEventListener("abort", function(evt) {
-                    $this.log("worker abort");
-                    transferError(lang.tr('download_error_abort').out());
+                    $this.log("worker abort, re-requesting chunk " + chunkid);
+                    $this.recv_send_attempts = (1 * ($this.recv_send_attempts || 0)) + 1;
+                    if( $this.recv_send_attempts < window.filesender.config.terasender_worker_max_chunk_retries ) {
+                        setTimeout(function() { $this.executeJob($this.job); }, 1000);
+                    } else {
+                        transferError(lang.tr('download_error_abort').out());
+                    }
                     return;
                 });
 
@@ -279,6 +288,14 @@ var terasender_worker = {
             if('encryption' in job) {
                 this.job.encryption = job.encryption;
             }
+            if('encryption_details' in job) {
+                // Carry the encryption details into the retry: without this the
+                // retried chunk's encryption crashes with
+                // `encryption_details is undefined` (TypeError at
+                // encryption_details.key_version) and the upload stalls —
+                // transfer 3387/3397 production mode.
+                this.job.encryption_details = job.encryption_details;
+            }
         }
         
         if(!this.job.file) {
@@ -311,17 +328,31 @@ var terasender_worker = {
         var xhr = this.createXhr();
 
         var worker = this;
-        
+
+        // Reset the transport-failure guard: each fresh send may fail once
+        // and be retried (see handleUploadFailure).
+        this.failure_handled = false;
+
         if((typeof xhr.upload != 'unknown') && xhr.upload) xhr.upload.onprogress = function(e) { //IE11 seems to skip this only in workers
             if(!e.lengthComputable) return;
             worker.reportProgress(e.loaded, e.total);
         };
-        
+
         xhr.onreadystatechange = function() {
             worker.uploadRequestChange(xhr);
         };
 
-        
+        // An aborted or transport-errored request may not surface through
+        // onreadystatechange in every browser/event order - wire both events
+        // into the retry path as well, or an aborted chunk PUT was never
+        // retried while the rest of the upload (and its completion) carried
+        // on without the bytes (transfer 3304 / file 81124, 2026-11-30).
+        xhr.onabort = function() {
+            worker.log('upload request aborted');
+            worker.handleUploadFailure();
+        };
+        xhr.onerror = xhr.onabort;
+
         xhr.ontimeout = function() {
             worker.timeout();
         };
@@ -480,6 +511,32 @@ var terasender_worker = {
      * 
      * @param object xhr
      */
+    /**
+     * The upload request died at the transport level (aborted or network
+     * error, no readable HTTP status): re-queue the chunk exactly like the
+     * status == 0 path does. Guards against double handling because onabort,
+     * onerror and onreadystatechange may all fire for the same dead request.
+     */
+    handleUploadFailure: function() {
+        if(this.failure_handled) return;
+        this.failure_handled = true;
+
+        this.send_attempts++;
+
+        var worker = this;
+        setTimeout(function() {
+            if( worker.send_attempts < window.filesender.config.terasender_worker_max_chunk_retries ) {
+                // try, try again
+                worker.log('worker attempt ' + worker.send_attempts + ' to retry chunk upload at offset ' + worker.job.chunk.start);
+                worker.executeJob(worker.job);
+            }
+            else {
+                // Let the manager know something has really hit the fan
+                worker.sendCommand('jobFailed', worker.job);
+            }
+        }, 1000);
+    },
+
     uploadRequestChange: function(xhr){
         if(xhr.readyState != 4) return; // Not a progress update
 
@@ -522,25 +579,24 @@ var terasender_worker = {
             this.reportDone();
         }else if(status == 0) { // Request cancelled (browser refresh or such)
 
-            this.send_attempts++;
-            
-            setTimeout(function() {
-                if( worker.send_attempts < window.filesender.config.terasender_worker_max_chunk_retries ) {
-                    // try, try again
-                    worker.log('worker attempt ' + worker.send_attempts + ' to retry chunk upload at offset ' + worker.job.chunk.start);
-                    worker.executeJob(worker.job);
-                }
-                else {
-                    // Let the manager know something has really hit the fan
-                    worker.sendCommand('jobFailed', worker.job);
-                }
-            }, 1000);
+            this.handleUploadFailure();
 
             // We have scheduled upload halt
             // or another attempt already
             return;
-            
+
         }else{ // We have an error
+            // Transient transport-level failures must be retried like
+            // status == 0: a nginx 408 request-timeout or a 5xx from a
+            // storage hiccup says nothing about the chunk being un-uploadable,
+            // and treating them as fatal killed uploads mid-flight
+            // (transfers 3292/3304/3316, 2026-11-27..30). Definitive 4xx
+            // responses stay fatal - retrying those cannot succeed.
+            if(status == 408 || status >= 500) {
+                this.handleUploadFailure();
+                return;
+            }
+
             console.log(xhr);
             var msg = window.filesender.client.xhrResponse( xhr );
             
