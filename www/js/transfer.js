@@ -693,6 +693,7 @@ window.filesender.transfer = function() {
      */
     this.updateFileInRestartTracker = function(file) {
         if(!this.isRestartSupported() || !this.id) return;
+        if(!file) return;
         
         var tracker = this.getRestartTracker(this.id);
         if(!tracker) return;
