@@ -511,6 +511,8 @@ window.filesender.terasender = {
             }
 
         if(chunks_pending || workers_uploading) {
+            console.log("completionCallback stop1 chunks_pending ", chunks_pending );
+            console.log("completionCallback stop1 workers_uploading ", workers_uploading );
             return false;
         }
         
@@ -530,15 +532,29 @@ window.filesender.terasender = {
         // well.
         //
         if( uploading_count > 1 ) {
+            console.log("completionCallback stop2 uploading_count ", uploading_count );
             return false;
         }
         
+        console.log("completionCallback ok " );
         // Notify all done
         t.transfer.reportComplete();
         t.status = 'done';
         return true;
     },
 
+    setStatusForWorkerOnFile: function (fileid, status) {
+        var t = this;
+        
+        for(var i=0; i<t.workers.length; i++) {
+            if(t.workers[i].file_id == fileid) {
+                console.log("AAA setStatusForWorkerOnFile() old status", t.workers[i].status );
+                console.log("AAA setStatusForWorkerOnFile() new status", status );
+                t.workers[i].status = status;
+            }
+        }
+    },
+        
     recheckDeferredCompletions: function() {
         for(var fid in this.deferred_completions) {
             var file = null;
