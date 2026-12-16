@@ -1134,6 +1134,23 @@ window.filesender.transfer = function() {
             var transfer = this;
             window.setTimeout(function() {
                 filesender.client.fileComplete(file, undefined, function(data) {
+
+                    if ( transfer.canUseTerasender()) {
+                        console.log("AAA reportProgress(1) starting");
+                        console.log("AAA reportProgress(1) size", file.size );
+                        console.log("AAA reportProgress(1) uploaded", file.uploaded );
+                        console.log("AAA reportProgress(1) status", file.status );
+
+                        file.uploaded = file.size;
+                        file.status = 'done';
+                        filesender.terasender.setStatusForWorkerOnFile(file.id, 'done');
+
+                        console.log("AAA reportProgress(2) size", file.size );
+                        console.log("AAA reportProgress(2) uploaded", file.uploaded );
+                        console.log("AAA reportProgress(2) status", file.status );
+
+                    }
+                    
                     transfer.updateFileInRestartTracker(file);
                     
                     if (transfer.onprogress)
@@ -1168,6 +1185,8 @@ window.filesender.transfer = function() {
      * Report transfer complete
      */
     this.reportComplete = function() {
+        console.log("transfer reportComplete(top)");
+        console.trace('Trace inside second');        
         if(this.status == 'done') return; // Already reported
         
         this.status = 'done';
@@ -1548,6 +1567,7 @@ window.filesender.transfer = function() {
                 if (last) { // File done
                     transfer.reportProgress(file, function() {
                         if(was_last_file) {
+                            console.log("transfer calling reportComplete");
                             transfer.reportComplete();
                         }
                     });
