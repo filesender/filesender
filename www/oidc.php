@@ -65,7 +65,17 @@ function oidcLogin($target = null) {
         Logger::info("OIDC login successful for user: " . $_SESSION['oidc_user_info']->sub);
     } catch (Exception $e) {
         Logger::error("OIDC login failed: " . $e->getMessage());
-        throw new Exception("OIDC login failed", 1, $e);
+        // A replayed or already-consumed state/code and other client-side
+        // callback problems are client errors. Answer with a real error page
+        // instead of letting the exception escape and fatal as HTTP 500.
+        http_response_code(400);
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<!DOCTYPE html><html><head><title>Login failed</title></head><body>' .
+             '<h1>Login failed</h1>' .
+             '<p>The login attempt could not be completed (the login response may have been used already).</p>' .
+             '<p>Please return to the <a href="/">start page</a> and try again.</p>' .
+             '</body></html>';
+        exit;
     }
 
     $target = $_SESSION['oidc_target_url'] ?? null;
