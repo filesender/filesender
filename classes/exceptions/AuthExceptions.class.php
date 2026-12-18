@@ -57,11 +57,19 @@ class AuthUserNotAllowedException extends DetailedException
 {
     /**
      * Constructor
+     *
+     * @param mixed $internal_details details logged for diagnosis but not shown to the user
      */
-    public function __construct()
+    public function __construct($internal_details = null)
     {
         parent::__construct(
-            'auth_user_not_allowed'
+            'auth_user_not_allowed',
+            $internal_details
         );
+
+        // A real HTTP status: the REST dispatcher maps unknown exception
+        // codes to 500, which turned every required-group rejection into a
+        // server error on /rest.php/lang and friends.
+        $this->code = 403;
     }
 }
