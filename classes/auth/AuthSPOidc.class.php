@@ -140,7 +140,16 @@ class AuthSPOidc
                 }
                 
                 if (!$groupMatch) {
-                    throw new AuthUserNotAllowedException();
+                    // Log why the check failed (claim missing vs. groups
+                    // not matching): only the claim content distinguishes a
+                    // missing claim from non-matching groups when
+                    // correlating with the IdP's logs.
+                    throw new AuthUserNotAllowedException(array(
+                        'required_groups' => $requiredGroups,
+                        'groups_claim' => $groupsClaim,
+                        'claim_present' => isset($rawAttributes->{$groupsClaim}),
+                        'user_groups' => $userGroups,
+                    ));
                 }
             }
             
