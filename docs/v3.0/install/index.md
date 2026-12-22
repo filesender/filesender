@@ -149,8 +149,22 @@ cd       /opt/filesender
 tar xzvf /tmp/filesender-3.16.tar.gz
 mv filesender-3.16  filesender
 cd filesender
-composer install --no-dev
+```
 
+You will need to run composer install as a normal user who can access
+and write to the /opt/filesender/filesender directory. You will then
+change the permissions on that directory to allow the web server
+access to it below. If you have a normal login `jimmy` then you might
+like to run the following
+
+```
+su -l
+cd /opt/filesender
+chown -R jimmy filesender
+
+su -l jimmy
+cd /opt/filesender/filesender
+composer install --no-dev
 ```
 
 
@@ -199,7 +213,14 @@ git clone --depth 1 --branch master3 https://github.com/filesender/filesender.gi
 
 cd /opt/filesender/filesender
 git checkout master3
+```
 
+As a non root user who temporarily can write to
+/opt/filesender/filesender run the following in
+`/opt/filesender/filesender`. See the "Installing from source
+archives" section above for full commands to do that if needed.
+
+```
 composer install --no-dev
 ```
 
