@@ -232,22 +232,12 @@ window.filesender.terasender = {
             for(var i=0; i<files.length; i++) {
                 if(!files[i].size && (files[i].status != 'done')) {
                     this.log('Reporting zero-byte file ' + files[i].id + ' as complete');
-                    this.transfer.reportProgress(files[i], function() {
-                        var chunks_pending = false;
-                        for(var j=0; j<t.transfer.files.length; j++)
-                            if(t.transfer.files[j].uploaded < t.transfer.files[j].size)
-                                chunks_pending = true;
-                        
-                        var workers_uploading = false;
-                        for(var j=0; j<t.workers.length; j++)
-                            if(t.workers[j].status == 'uploading')
-                                workers_uploading = true;
-                        
-                        if(!chunks_pending && !workers_uploading) {
-                            t.transfer.reportComplete();
-                            t.status = 'done';
-                        }
-                    });
+                    // avoid uploading_count gate stopping completionCallback from
+                    // calling reportComplete().
+                    var uploading_count = 1;
+                    var file = files[i];
+                    this.transfer.reportProgress(files[i],
+                                                 t.completionCallback(file, uploading_count));
                 }
             }
             
@@ -526,7 +516,14 @@ window.filesender.terasender = {
         this.transfer.reportProgress(file, complete);
     },
 
-
+    /**
+     *
+     * @param uploading_count how many workers are uploading
+     *                        this can be 0 if unknown and then
+     *                        reportComplete() can be called if
+     *                        there are no chunks pending or
+     *                        xworkers uploading.
+     */
     completionCallback: function(file, uploading_count) {
         var t = this;
         var chunks_pending = false;
