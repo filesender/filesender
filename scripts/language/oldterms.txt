@@ -72,6 +72,9 @@ auth_remote_signature_check_failed
 auth_remote_too_late
 auth_remote_unknown_application
 auth_remote_user_rejected
+auth_remote_user_secret_expired
+auth_secret_expires_at
+auth_secret_validity_info
 auth_sp_attribute_email_hint
 auth_sp_authentication_not_found
 auth_sp_bad_attribute
@@ -203,6 +206,8 @@ description
 details
 device
 dialog_autoclose
+digest_verification_failed
+digest_verification_success
 directory_issue
 disable_terasender
 does_not_expire
@@ -397,6 +402,7 @@ guest_token_expired_title
 guest_too_many_recipients
 guest_transfer_options
 guest_transfer_settings
+guest_transfer_shown_to_user_who_invited_guest
 guest_transfers
 guest_upload_complete
 guest_upload_complete_confirmation_to_guest
@@ -617,6 +623,7 @@ resend_invitation
 reset_per_user_guest_expire_setting
 rest_access_forbidden
 rest_admin_required
+rest_auth_secret_create_web_only
 rest_authentication_required
 rest_bad_parameter
 rest_data_stale
@@ -658,6 +665,8 @@ see_invitation_details
 see_transfer_logs
 select_all_for_archive_download
 select_directory
+select_downloaded_file_digests_explanation
+select_downloaded_file_title
 select_file
 select_files
 select_files_to_download
@@ -708,6 +717,7 @@ size_tb
 size_total
 size_transferred_display
 size_unit
+skip_to_content
 soon
 speed_unit_bits
 speed_unit_bytes
