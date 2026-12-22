@@ -1132,13 +1132,13 @@ window.filesender.transfer = function() {
         
         if (complete) {
             var transfer = this;
-            window.setTimeout(function() {
+            var sendFileCompletion = function() {
                 filesender.client.fileComplete(file, undefined, function(data) {
                     transfer.updateFileInRestartTracker(file);
-                    
+
                     if (transfer.onprogress)
                         transfer.onprogress.call(transfer, file, true);
-                    
+
                     complete();
                 }, function(error) {
                     window.filesender.log("transfer encountered an error: " + JSON.stringify(error));
@@ -1153,9 +1153,23 @@ window.filesender.transfer = function() {
                         file.min_uploaded_offset = 0;
                         transfer.updateFileInRestartTracker(file);
                         transfer.reportError(error);
+                    } else {
+                        // Transient completion failures (e.g. the server-side
+                        // chunk verification refusing a completion that raced
+                        // the last chunk uploads) are retried a few times: the
+                        // chunks may still be landing, and the completion
+                        // succeeds once they have.
+                        file.completion_retries = (file.completion_retries || 0) + 1;
+                        if (file.completion_retries <= 10) {
+                            window.filesender.log('File ' + file.name + ' completion attempt ' + file.completion_retries + ' failed (' + error.message + '), retrying in 10 s');
+                            window.setTimeout(sendFileCompletion, 10000);
+                        } else {
+                            transfer.reportError(error);
+                        }
                     }
                 });
-            }, 100);//750);
+            };
+            window.setTimeout(sendFileCompletion, 100);//750);
         } else if (this.onprogress) {
             this.updateFileInRestartTracker(file);
             this.onprogress.call(this, file, false);
