@@ -48,10 +48,50 @@ try {
             // Catch any of these exceptions so we can still print
             // the page header template before throwing the exception
             $pre_header_template_exception = $e;
+            // Set the final HTTP status before any output starts: the header
+            // template below sends the body, and after that a response code
+            // can no longer be set (headers-already-sent warning, page ships
+            // as HTTP 200 instead of 403).
+            if ($e instanceof AuthUserNotAllowedException) {
+                http_response_code(403);
+            }
         }
         Template::display('!!header');
 
         if ($pre_header_template_exception !== null) {
+            // The required-group check rejected this user. Render a real 403
+            // page and drop the rejected session state: the rejected
+            // attributes otherwise stay in the session, so re-throwing here
+            // produced a 500 on every page load until the session expired and
+            // no retry was possible. The menu/page/exception templates are
+            // bypassed on purpose - their rendering can call Auth::user()
+            // again and re-throw into the fatal fallback below.
+            //
+            // Session cleanup scope: the cached rejected attributes this
+            // clears are the OIDC ones, the only backend whose per-request
+            // required-groups check against session-cached user info can
+            // loop, and the only one where a fresh login can plausibly
+            // succeed (transient claim, membership changed since login).
+            // SAML/Shibboleth re-derive the attributes live from their IdP
+            // session on every request, so for them the 403 page below is
+            // the correct terminal answer; a silent re-login would return
+            // the same attributes anyway.
+            if ($pre_header_template_exception instanceof AuthUserNotAllowedException) {
+                // The 403 response code was already set before the header
+                // template was sent (see the pre-header catch above).
+                unset($_SESSION['oidc_user_info']);
+                unset($_SESSION['oidc_access_token']);
+
+                echo '<div style="margin:3em auto;max-width:40em;text-align:center;">' .
+                     '<h1>403 - Access denied</h1>' .
+                     '<p>Your account is not entitled to use this service.</p>' .
+                     '<p><a href="/">Back to the start page</a> to sign in again.</p>' .
+                     '</div>';
+
+                Template::display('!!footer');
+                exit;
+            }
+
             // Throw any exception that occurred before the page header
             throw $pre_header_template_exception;
         }
