@@ -8,7 +8,7 @@
 // 
 ?>
 subject: (påminnelse) Fil{if:transfer.files>1}er tilgjengelige{else} tilgjengelig{endif} for nedlasting
-subject: (påminnelse) {transfer.subject}
+subject: {if:transfer.subject}(påminnelse) {transfer.subject}{endif}
 
 {alternative:plain}
 

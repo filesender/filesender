@@ -8,7 +8,7 @@
 // 
 ?>
 subject: (påminnelse) Gjesteinvitasjon mottatt
-subject: (påminnelse) {guest.subject}
+subject: {if:guest.subject}(påminnelse) {guest.subject}{endif}
 
 {alternative:plain}
 

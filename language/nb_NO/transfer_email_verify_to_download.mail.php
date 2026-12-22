@@ -24,7 +24,7 @@ Hei
 
 Noen (trolig du) har bedt om en engangskode for å laste ned
 en fil som er gjort tilgjengelig for deg via tjenesten {cfg:site_name}.
-Dette er verifikasjonskoden du trenger for å laste ned overføringen:
+Dette er bekreftelseskoden du trenger for å laste ned overføringen:
 
 {verificationCode}
 
@@ -38,7 +38,7 @@ Dette er verifikasjonskoden du trenger for å laste ned overføringen:
 <p>
 Noen (trolig du) har bedt om en engangskode for å laste ned
 en fil som er gjort tilgjengelig for deg via tjenesten {cfg:site_name}.
-Dette er verifikasjonskoden du trenger for å laste ned overføringen:
+Dette er bekreftelseskoden du trenger for å laste ned overføringen:
 </p>
 <p>
 {verificationCode}

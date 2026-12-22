@@ -9,6 +9,10 @@
 ?>
 <?php
 $lang['OpenPGP'] = 'OpenPGP';
+$lang['a_new_guest_email'] = 'An email';
+$lang['a_new_guest_email_tip'] = 'We send the guest voucher direclty to your guest';
+$lang['a_new_guest_link'] = 'A link';
+$lang['a_new_guest_link_tip'] = 'You send the guest voucher to your recipients';
 $lang['a_transfer_link'] = 'Посилання на пересилання';
 $lang['a_transfer_link_tip'] = 'Ви самостійно надсилаєте посилання на завантаження отримувачам';
 $lang['about'] = 'Про програму';
@@ -111,6 +115,7 @@ $lang['change_password'] = 'Змінити пароль';
 $lang['choose_files'] = 'Виберіть спосіб пересилання ваших файлів';
 $lang['choose_files_forced_email'] = 'Файли будуть надіслані на вашу вказану адресу.';
 $lang['choose_files_forced_get_a_link'] = 'Ви отримаєте посилання на завантажені файли.';
+$lang['choose_guest_invite'] = 'Choose how you want to invite somebody to send files';
 $lang['clear_all'] = 'Очистити все';
 $lang['clear_api_secret'] = 'Очистити секретний ключ API';
 $lang['clear_client_logs'] = 'Очистити журнали клієнта';
@@ -221,6 +226,8 @@ $lang['download_error_abort'] = 'Під час передачі файлу ст�
 $lang['download_file'] = 'Завантажити файл';
 $lang['download_files'] = 'Завантажити файли';
 $lang['download_invalid_range'] = 'Невірний діапазон завантаження';
+$lang['download_limit'] = 'Expire after this many downloads';
+$lang['download_limit_hint'] = '0 means the transfer expires on the date above only. A download is counted when it has finished.';
 $lang['download_link'] = 'Посилання на завантаження';
 $lang['download_missing_files_ids'] = 'ID файлів для завантаження не знайдено';
 $lang['download_missing_token'] = 'Токен завантаження не знайдено';
@@ -387,6 +394,7 @@ $lang['guest_transfer_settings'] = 'Налаштування для перека
 $lang['guest_transfers'] = 'Пересилання гостей';
 $lang['guest_upload_default_expire_is_guest_expire'] = 'Термін дії завантажень гостя закінчується одночасно або раніше, ніж термін дії самого запрошення гостя';
 $lang['guest_upload_expire_read_only'] = 'Гість не може змінювати термін дії завантажень';
+$lang['guest_vouchers_get_a_link'] = 'Guest voucher link';
 $lang['guest_vouchers_sent'] = 'Ваучери гостей надіслано';
 $lang['guests'] = 'Гості';
 $lang['guests_page'] = 'Мої запрошення';

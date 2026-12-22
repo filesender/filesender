@@ -24,7 +24,7 @@ Hei
 
 Nokon (truleg du) har bede om ein eingongskode for å laste ned
 ei fil som er gjord tilgjengeleg for deg via tenesta {cfg:site_name}.
-Dette er verifikasjonskoden du treng for å laste ned overføringa:
+Dette er stadfestingskoden du treng for å laste ned overføringa:
 
 {verificationCode}
 
@@ -38,7 +38,7 @@ Dette er verifikasjonskoden du treng for å laste ned overføringa:
 <p>
 Nokon (truleg du) har bede om ein eingongskode for å laste ned
 ei fil som er gjord tilgjengeleg for deg via tenesta {cfg:site_name}.
-Dette er verifikasjonskoden du treng for å laste ned overføringa:
+Dette er stadfestingskoden du treng for å laste ned overføringa:
 </p>
 <p>
 {verificationCode}

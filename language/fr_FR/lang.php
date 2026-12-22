@@ -10,6 +10,10 @@
 <?php
 $lang['OpenPGP'] = 'OpenPGP';
 $lang['PGP'] = 'PGP';
+$lang['a_new_guest_email'] = 'An email';
+$lang['a_new_guest_email_tip'] = 'We send the guest voucher direclty to your guest';
+$lang['a_new_guest_link'] = 'A link';
+$lang['a_new_guest_link_tip'] = 'You send the guest voucher to your recipients';
 $lang['a_transfer_link'] = 'Un lien de transfert';
 $lang['a_transfer_link_tip'] = '
 Vous envoyez le lien de téléchargement à vos destinataires';
@@ -114,6 +118,7 @@ $lang['change_password'] = 'Changer le mot de passe';
 $lang['choose_files'] = 'Choisissez le mode de transfert de vos fichiers';
 $lang['choose_files_forced_email'] = 'Les fichiers seront envoyés par e-mail à l\'adresse que vous aurez indiquée.';
 $lang['choose_files_forced_get_a_link'] = 'Vous recevrez un lien vers les fichiers mis en ligne.';
+$lang['choose_guest_invite'] = 'Choose how you want to invite somebody to send files';
 $lang['clear_all'] = 'Supprimer tout';
 $lang['clear_api_secret'] = 'Effacer la clé API';
 $lang['clear_client_logs'] = 'Effacer les journaux client';
@@ -225,6 +230,8 @@ $lang['download_error_abort'] = 'Une erreur d\'ABANDON s\'est produite lors du t
 $lang['download_file'] = 'Télécharger';
 $lang['download_files'] = 'Télécharger les fichiers';
 $lang['download_invalid_range'] = 'Plage de téléchargement erronée';
+$lang['download_limit'] = 'Expire after this many downloads';
+$lang['download_limit_hint'] = '0 means the transfer expires on the date above only. A download is counted when it has finished.';
 $lang['download_link'] = 'Lien de téléchargement';
 $lang['download_missing_files_ids'] = 'Identifiants des fichiers à télécharger manquants';
 $lang['download_missing_token'] = 'Code de téléchargement manquant';
@@ -391,6 +398,7 @@ $lang['guest_transfer_settings'] = 'Paramètres du dépôt créé par l\'invité
 $lang['guest_transfers'] = 'Dépôts des invités';
 $lang['guest_upload_default_expire_is_guest_expire'] = 'Les téléversements des invités expirent au plus tard à la date d\'expiration de l\'invitation';
 $lang['guest_upload_expire_read_only'] = 'L\'invité ne peut pas modifier le délai d\'expiration des téléversements';
+$lang['guest_vouchers_get_a_link'] = 'Guest voucher link';
 $lang['guest_vouchers_sent'] = 'Invitations envoyées';
 $lang['guests'] = 'Invités';
 $lang['guests_page'] = 'Invités';
