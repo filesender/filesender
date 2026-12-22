@@ -219,7 +219,40 @@ window.filesender.terasender = {
                     if(files[i].uploaded < files[i].size) file = files[i];
         }
         
-        if(!file) return null; // Nothing to do
+        if(!file) {
+            // Zero-byte files never get a chunk job (the worker rejects empty
+            // chunks with bad_chunk_boundaries) so their per-file completion
+            // request would never fire and the transfer would stay 'uploading'
+            // forever even with every real byte stored. Report them complete
+            // from here; reportProgress() is idempotent. Once the per-file
+            // completion PUT answers, check whether the transfer is idle too
+            // and hand over to the server if it is (mirrors the completion
+            // gate in evalProgress()).
+            var t = this;
+            for(var i=0; i<files.length; i++) {
+                if(!files[i].size && (files[i].status != 'done')) {
+                    this.log('Reporting zero-byte file ' + files[i].id + ' as complete');
+                    this.transfer.reportProgress(files[i], function() {
+                        var chunks_pending = false;
+                        for(var j=0; j<t.transfer.files.length; j++)
+                            if(t.transfer.files[j].uploaded < t.transfer.files[j].size)
+                                chunks_pending = true;
+                        
+                        var workers_uploading = false;
+                        for(var j=0; j<t.workers.length; j++)
+                            if(t.workers[j].status == 'uploading')
+                                workers_uploading = true;
+                        
+                        if(!chunks_pending && !workers_uploading) {
+                            t.transfer.reportComplete();
+                            t.status = 'done';
+                        }
+                    });
+                }
+            }
+            
+            return null;
+        }
         
         if(!file.endpoint) file.endpoint = this.transfer.authenticatedEndpoint(filesender.config.terasender_upload_endpoint.replace('{file_id}', file.id), file);
 
