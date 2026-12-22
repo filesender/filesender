@@ -76,6 +76,7 @@ auth_remote_user_secret_expired
 auth_secret_expires_at
 auth_secret_validity_info
 auth_sp_attribute_email_hint
+auth_sp_attribute_uid_hint
 auth_sp_authentication_not_found
 auth_sp_bad_attribute
 auth_sp_missing_attribute
