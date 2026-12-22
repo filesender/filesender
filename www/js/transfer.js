@@ -1169,12 +1169,27 @@ window.filesender.transfer = function() {
                         // chunk offset in its details, so re-upload that chunk
                         // from the in-memory blob (key material is present, the
                         // upload is in-session) before the next completion
-                        // attempt. Every refusal consumes one of the retry
-                        // cycles below, so the whole chain stays bounded;
-                        // repeated refusals walk through further missing chunks
-                        // one per cycle.
+                        // attempt.
+                        //
+                        // Second gate: the completion gate lies while we
+                        // recover. reportProgress() sets file.status = 'done'
+                        // BEFORE the completion PUT is confirmed, and the
+                        // deferred completion check respects that flag — so
+                        // even after the missing chunks are re-uploaded and
+                        // stored, no completion is ever re-issued. Clear the
+                        // flag on refusal so the deferred check can re-issue
+                        // once the data is really there.
+                        file.status = '';
+                        file.complete = false;
+                        // Every refusal consumes one of the retry cycles below;
+                        // a successfully re-uploaded chunk resets the budget
+                        // (each landed chunk buys a fresh completion attempt).
+                        // reconcile_total is the hard ceiling so the chain
+                        // always terminates; repeated refusals walk through
+                        // further missing chunks one per cycle.
                         file.completion_retries = (file.completion_retries || 0) + 1;
-                        if (file.completion_retries <= 10) {
+                        file.reconcile_total = (file.reconcile_total || 0) + 1;
+                        if (file.completion_retries <= 10 && file.reconcile_total <= 25) {
                             var dstr = '';
                             try {
                                 dstr = error.details ? (typeof error.details == 'string' ? error.details : JSON.stringify(error.details)) : '';
@@ -1193,6 +1208,7 @@ window.filesender.transfer = function() {
                                     filesender.client.putChunk(rec_file, blob, start, function(ratio) {
                                     }, function() {
                                         window.filesender.log('File ' + rec_file.name + ' missing chunk at offset ' + start + ' re-uploaded, retrying completion');
+                                        rec_file.completion_retries = 0; // a landed chunk buys a fresh completion budget
                                         window.setTimeout(sendFileCompletion, 1000);
                                     }, function(perr) {
                                         window.filesender.log('File ' + rec_file.name + ' missing chunk re-upload failed (' + JSON.stringify(perr) + '), retrying');
