@@ -10,13 +10,17 @@
 <?php
 $lang['OpenPGP'] = 'OpenPGP';
 $lang['PGP'] = 'PGP';
+$lang['a_new_guest_email'] = 'An email';
+$lang['a_new_guest_email_tip'] = 'We send the guest voucher direclty to your guest';
+$lang['a_new_guest_link'] = 'A link';
+$lang['a_new_guest_link_tip'] = 'You send the guest voucher to your recipients';
 $lang['a_transfer_link'] = 'enlace
 ';
 $lang['a_transfer_link_tip'] = 'Usted se encargará de comunicar el enlace de descarga a sus destinatarios';
 $lang['about'] = 'Sobre nosotros';
 $lang['about_more_info'] = 'Para obtener más información del {cfg:site_name} visite la página <a href="?s=about">Acerca del {cfg:site_name}</a>.';
 $lang['about_page'] = 'Acerca de';
-$lang['about_title'] = 'Acerca de FilseSender';
+$lang['about_title'] = 'Acerca de FileSender';
 $lang['access_forbidden'] = 'No tiene permiso para acceder a esta página';
 $lang['account_information'] = 'información de la cuenta';
 $lang['action'] = 'Acción que se llevó a cabo';
@@ -114,6 +118,7 @@ $lang['change_password'] = 'Cambiar la clave';
 $lang['choose_files'] = 'Elija como quiere notificar la carga de sus ficheros';
 $lang['choose_files_forced_email'] = 'Los ficheros se le mandarán por correo-e a sus destinos propuestos';
 $lang['choose_files_forced_get_a_link'] = 'Obtendrá un enlace a los ficheros cargados.';
+$lang['choose_guest_invite'] = 'Choose how you want to invite somebody to send files';
 $lang['clear_all'] = 'Borrar todo';
 $lang['clear_api_secret'] = 'Borrar secreto API';
 $lang['clear_client_logs'] = 'Borrar sus trazas';
@@ -225,6 +230,8 @@ $lang['download_error_abort'] = 'ha surgido un error que ha hecho abortar la ope
 $lang['download_file'] = 'Archivo descargado';
 $lang['download_files'] = 'Descargar ficheros';
 $lang['download_invalid_range'] = 'Rango de descargas no válido';
+$lang['download_limit'] = 'Expire after this many downloads';
+$lang['download_limit_hint'] = '0 means the transfer expires on the date above only. A download is counted when it has finished.';
 $lang['download_link'] = 'Enlace de descarga';
 $lang['download_missing_files_ids'] = 'No se encuentran los IDs de los ficheros descargados';
 $lang['download_missing_token'] = 'Token de descarga no encontrado';
@@ -393,6 +400,7 @@ $lang['guest_transfer_settings'] = 'Configuración a aplicar a las cargas que cr
 $lang['guest_transfers'] = 'Cargas de los invitados';
 $lang['guest_upload_default_expire_is_guest_expire'] = 'Las cargas de los invitados expiran antes de o cuándo la invitación de los mismos caducan';
 $lang['guest_upload_expire_read_only'] = 'los invitados no pueden cambiar la fecha de vigencia de las cargas';
+$lang['guest_vouchers_get_a_link'] = 'Guest voucher link';
 $lang['guest_vouchers_sent'] = 'Cupones de invitación enviados';
 $lang['guests'] = 'Invitados';
 $lang['guests_page'] = 'Invitados';

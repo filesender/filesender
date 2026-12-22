@@ -9,6 +9,10 @@
 ?>
 <?php
 $lang['OpenPGP'] = 'OpenPGP';
+$lang['a_new_guest_email'] = 'An email';
+$lang['a_new_guest_email_tip'] = 'We send the guest voucher direclty to your guest';
+$lang['a_new_guest_link'] = 'A link';
+$lang['a_new_guest_link_tip'] = 'You send the guest voucher to your recipients';
 $lang['a_transfer_link'] = 'Pārsūtīšanas saite';
 $lang['a_transfer_link_tip'] = 'Jūs nosūtāt lejupielādes saiti adresātiem';
 $lang['about'] = 'Par';
@@ -111,6 +115,7 @@ $lang['change_password'] = 'Mainīt paroli';
 $lang['choose_files'] = 'Izvēlieties, kā vēlaties pārsūtīt failus';
 $lang['choose_files_forced_email'] = 'Files will be emailed to your nominated destination.';
 $lang['choose_files_forced_get_a_link'] = 'You will get a link to the uploaded files.';
+$lang['choose_guest_invite'] = 'Choose how you want to invite somebody to send files';
 $lang['clear_all'] = 'Notīrīt visu';
 $lang['clear_api_secret'] = 'Notīrīt API secret';
 $lang['clear_client_logs'] = 'Notīrīt klientu žurnālus';
@@ -221,6 +226,8 @@ $lang['download_error_abort'] = 'Pārsūtot failu, radās ABORT kļūda.';
 $lang['download_file'] = 'Lejupielādēt failu';
 $lang['download_files'] = 'Lejupielādēt failus';
 $lang['download_invalid_range'] = 'Nederīgs lejupielādes diapazons';
+$lang['download_limit'] = 'Expire after this many downloads';
+$lang['download_limit_hint'] = '0 means the transfer expires on the date above only. A download is counted when it has finished.';
 $lang['download_link'] = 'Lejupielādes saite';
 $lang['download_missing_files_ids'] = 'Lejupielādēto failu ID nav atrasti';
 $lang['download_missing_token'] = 'Lejupielādes tokens nav atrasts';
@@ -387,6 +394,7 @@ $lang['guest_transfer_settings'] = 'Viesa izveidotās pārsūtīšanas iestatīj
 $lang['guest_transfers'] = 'Visu pārsūtīšanas';
 $lang['guest_upload_default_expire_is_guest_expire'] = 'Viesu augšupielādes termiņš beidzas viesa uzaicinājuma termiņa beigās vai pirms tā';
 $lang['guest_upload_expire_read_only'] = 'Viesis nevar mainīt augšupielāžu derīguma termiņu';
+$lang['guest_vouchers_get_a_link'] = 'Guest voucher link';
 $lang['guest_vouchers_sent'] = 'Viesu vaučeri nosūtīti';
 $lang['guests'] = 'Viesi';
 $lang['guests_page'] = 'Mani ielūgumi';

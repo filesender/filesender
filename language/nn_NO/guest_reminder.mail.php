@@ -8,7 +8,7 @@
 // 
 ?>
 subject: (påminning) Gjesteinvitasjon motteken
-subject: (påminning) {guest.subject}
+subject: {if:guest.subject}(påminning) {guest.subject}{endif}
 
 {alternative:plain}
 

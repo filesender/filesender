@@ -8,7 +8,7 @@
 // 
 ?>
 subject: {if:transfer.files>1}Filene er ikkje lenger tilgjengelege{else}Fila er ikkje lenger tilgjengeleg{endif} for nedlasting
-subject: {if:transfer.subject}(filer ikkje lenger tilgjengelege) {transfer.subject}{endif}
+subject: {if:transfer.subject}(ikkje lenger tilgjengeleg) {transfer.subject}{endif}
 
 {alternative:plain}
 

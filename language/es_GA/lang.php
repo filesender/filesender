@@ -9,6 +9,10 @@
 ?>
 <?php
 $lang['OpenPGP'] = 'OpenPGP';
+$lang['a_new_guest_email'] = 'An email';
+$lang['a_new_guest_email_tip'] = 'We send the guest voucher direclty to your guest';
+$lang['a_new_guest_link'] = 'A link';
+$lang['a_new_guest_link_tip'] = 'You send the guest voucher to your recipients';
 $lang['a_transfer_link'] = 'A transfer link';
 $lang['a_transfer_link_tip'] = 'You send the download link to your recipients';
 $lang['about'] = 'Acerca de';
@@ -111,6 +115,7 @@ $lang['change_password'] = 'Change password';
 $lang['choose_files'] = 'Choose how you want to transfer your files';
 $lang['choose_files_forced_email'] = 'Files will be emailed to your nominated destination.';
 $lang['choose_files_forced_get_a_link'] = 'You will get a link to the uploaded files.';
+$lang['choose_guest_invite'] = 'Choose how you want to invite somebody to send files';
 $lang['clear_all'] = 'Limpar todo';
 $lang['clear_api_secret'] = 'Borrar o secreto de API';
 $lang['clear_client_logs'] = 'Clear client logs';
@@ -221,6 +226,8 @@ $lang['download_error_abort'] = 'An ABORT error occurred while transferring the 
 $lang['download_file'] = 'Download file';
 $lang['download_files'] = 'Descargar arquivos';
 $lang['download_invalid_range'] = 'Invalid download range';
+$lang['download_limit'] = 'Expire after this many downloads';
+$lang['download_limit_hint'] = '0 means the transfer expires on the date above only. A download is counted when it has finished.';
 $lang['download_link'] = 'Download link';
 $lang['download_missing_files_ids'] = 'Download file IDs not found';
 $lang['download_missing_token'] = 'Download token not found';
@@ -387,6 +394,7 @@ $lang['guest_transfer_settings'] = 'Axustes para a transferencia que crea o invi
 $lang['guest_transfers'] = 'Transferencias de inivitados';
 $lang['guest_upload_default_expire_is_guest_expire'] = 'Guest uploads expire at or before when the guest invitation expires';
 $lang['guest_upload_expire_read_only'] = 'Guest can not change the expire time for uploads';
+$lang['guest_vouchers_get_a_link'] = 'Guest voucher link';
 $lang['guest_vouchers_sent'] = 'Guest vouchers sent';
 $lang['guests'] = 'Guests';
 $lang['guests_page'] = 'My invitations';

@@ -9,6 +9,10 @@
 ?>
 <?php
 $lang['OpenPGP'] = 'OpenPGP';
+$lang['a_new_guest_email'] = 'An email';
+$lang['a_new_guest_email_tip'] = 'We send the guest voucher direclty to your guest';
+$lang['a_new_guest_link'] = 'A link';
+$lang['a_new_guest_link_tip'] = 'You send the guest voucher to your recipients';
 $lang['a_transfer_link'] = 'Un link de transfer';
 $lang['a_transfer_link_tip'] = 'Dvs. trimiteți destinatarilor linkul pentru descărcare';
 $lang['about'] = 'Despre';
@@ -112,6 +116,7 @@ $lang['change_password'] = 'Schimbare parolă';
 $lang['choose_files'] = 'Alegeți cum doriți să transferați fișierele';
 $lang['choose_files_forced_email'] = 'Fișierele vor fi trimise destinatarului la adresa de e-mail indicată.';
 $lang['choose_files_forced_get_a_link'] = 'Veți primi un link către fișierele încărcate.';
+$lang['choose_guest_invite'] = 'Choose how you want to invite somebody to send files';
 $lang['clear_all'] = 'Ștergere toate';
 $lang['clear_api_secret'] = 'Ștergeți cheia secretă API';
 $lang['clear_client_logs'] = 'Ștergeți jurnalele clientului';
@@ -222,6 +227,8 @@ $lang['download_error_abort'] = 'A apărut o eroare de întrerupere în timpul t
 $lang['download_file'] = 'Descărcare fișier';
 $lang['download_files'] = 'Descărcați fișierele';
 $lang['download_invalid_range'] = 'Intervalul de descărcare este nevalid';
+$lang['download_limit'] = 'Expire after this many downloads';
+$lang['download_limit_hint'] = '0 means the transfer expires on the date above only. A download is counted when it has finished.';
 $lang['download_link'] = 'Link de descărcare';
 $lang['download_missing_files_ids'] = 'ID-urile fișierelor de descărcare nu au fost găsite';
 $lang['download_missing_token'] = 'Jetonul de descărcare nu a fost găsit';
@@ -390,6 +397,7 @@ $lang['guest_transfer_settings'] = 'Setări pentru transferul creat de invitat';
 $lang['guest_transfers'] = 'Transferuri ale invitaților';
 $lang['guest_upload_default_expire_is_guest_expire'] = 'Fișierele încărcate de invitat expiră la data expirării invitației sau înainte de aceasta';
 $lang['guest_upload_expire_read_only'] = 'Invitatul nu poate modifica termenul de expirare a fișierelor încărcate';
+$lang['guest_vouchers_get_a_link'] = 'Guest voucher link';
 $lang['guest_vouchers_sent'] = 'Voucherele trimise invitaților';
 $lang['guests'] = 'Invitați';
 $lang['guests_page'] = 'Invitațiile mele';
