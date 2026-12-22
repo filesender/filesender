@@ -1132,13 +1132,13 @@ window.filesender.transfer = function() {
         
         if (complete) {
             var transfer = this;
-            window.setTimeout(function() {
+            var sendFileCompletion = function() {
                 filesender.client.fileComplete(file, undefined, function(data) {
                     transfer.updateFileInRestartTracker(file);
-                    
+
                     if (transfer.onprogress)
                         transfer.onprogress.call(transfer, file, true);
-                    
+
                     complete();
                 }, function(error) {
                     window.filesender.log("transfer encountered an error: " + JSON.stringify(error));
@@ -1153,9 +1153,79 @@ window.filesender.transfer = function() {
                         file.min_uploaded_offset = 0;
                         transfer.updateFileInRestartTracker(file);
                         transfer.reportError(error);
+                    } else {
+                        // Transient completion failures (e.g. the server-side
+                        // chunk verification refusing a completion that raced
+                        // the last chunk uploads) are retried a few times: the
+                        // chunks may still be landing, and the completion
+                        // succeeds once they have.
+                        //
+                        // Verification refusals need more than a retry. When a
+                        // chunk PUT dies without any client event (connection
+                        // killed mid-flight, HTTP 499), the client's bookkeeping
+                        // still counts the chunk as uploaded and re-sending the
+                        // completion alone can never succeed — the refusal
+                        // repeats forever. The refusal names the first missing
+                        // chunk offset in its details, so re-upload that chunk
+                        // from the in-memory blob (key material is present, the
+                        // upload is in-session) before the next completion
+                        // attempt.
+                        //
+                        // Second gate: the completion gate lies while we
+                        // recover. reportProgress() sets file.status = 'done'
+                        // BEFORE the completion PUT is confirmed, and the
+                        // deferred completion check respects that flag — so
+                        // even after the missing chunks are re-uploaded and
+                        // stored, no completion is ever re-issued. Clear the
+                        // flag on refusal so the deferred check can re-issue
+                        // once the data is really there.
+                        file.status = '';
+                        file.complete = false;
+                        // Every refusal consumes one of the retry cycles below;
+                        // a successfully re-uploaded chunk resets the budget
+                        // (each landed chunk buys a fresh completion attempt).
+                        // reconcile_total is the hard ceiling so the chain
+                        // always terminates; repeated refusals walk through
+                        // further missing chunks one per cycle.
+                        file.completion_retries = (file.completion_retries || 0) + 1;
+                        file.reconcile_total = (file.reconcile_total || 0) + 1;
+                        if (file.completion_retries <= 10 && file.reconcile_total <= 25) {
+                            var dstr = '';
+                            try {
+                                dstr = error.details ? (typeof error.details == 'string' ? error.details : JSON.stringify(error.details)) : '';
+                            } catch (e) {}
+                            var m = dstr.match(/chunk objects missing[\s\S]*?first missing: [^ ]*\/(\d+)/);
+                            if (m && file.blob) {
+                                var offset = parseInt(m[1], 10);
+                                var chunk_size = filesender.config.upload_chunk_size;
+                                var idx = Math.floor(offset / chunk_size);
+                                var start = idx * chunk_size;
+                                if (idx >= 0 && start < file.size) {
+                                    var rec_file = file;
+                                    var end = Math.min(rec_file.size, start + chunk_size);
+                                    var blob = rec_file.blob.slice(start, end);
+                                    window.filesender.log('File ' + rec_file.name + ' completion refused by the server-side verification: re-uploading missing chunk at offset ' + start + ' before retrying');
+                                    filesender.client.putChunk(rec_file, blob, start, function(ratio) {
+                                    }, function() {
+                                        window.filesender.log('File ' + rec_file.name + ' missing chunk at offset ' + start + ' re-uploaded, retrying completion');
+                                        rec_file.completion_retries = 0; // a landed chunk buys a fresh completion budget
+                                        window.setTimeout(sendFileCompletion, 1000);
+                                    }, function(perr) {
+                                        window.filesender.log('File ' + rec_file.name + ' missing chunk re-upload failed (' + JSON.stringify(perr) + '), retrying');
+                                        window.setTimeout(sendFileCompletion, 10000);
+                                    }, transfer.encryption, transfer.getEncryptionMetadata(rec_file));
+                                    return;
+                                }
+                            }
+                            window.filesender.log('File ' + file.name + ' completion attempt ' + file.completion_retries + ' failed (' + error.message + '), retrying in 10 s');
+                            window.setTimeout(sendFileCompletion, 10000);
+                        } else {
+                            transfer.reportError(error);
+                        }
                     }
                 });
-            }, 100);//750);
+            };
+            window.setTimeout(sendFileCompletion, 100);//750);
         } else if (this.onprogress) {
             this.updateFileInRestartTracker(file);
             this.onprogress.call(this, file, false);
