@@ -157,7 +157,11 @@ class FileSenderCLI:
         if 'user' in config:
             self.username = config['user'].get('username')
             self.apikey = config['user'].get('apikey')
-            self.remote_application = config['user'].getboolean('remote_application', fallback=False)
+            try:
+                self.remote_application = config['user'].getboolean('remote_application', fallback=False)
+            except ValueError:
+                print("Error: [user] remote_application in the config file must be a boolean (true/false)")
+                sys.exit(1)
 
         #argv
         parser = argparse.ArgumentParser(
@@ -518,7 +522,7 @@ class FileSenderCLI:
 
         if code!=200:
             if method!='post' or code!=201:
-                if 400 <= code < 500:
+                if 400 <= code < 500 and code not in (408, 429):
                     raise ValueError('Http error '+str(code)+' '+response.text)
                 if try_count > self.worker_retries:
                     raise ValueError('Http error '+str(code)+' '+response.text)
