@@ -64,5 +64,10 @@ class TokenHasBadFormatException extends DetailedException
             'token_has_bad_format', // Message to give to the user
             array('token' => $token) // Details to log
         );
+
+        // A real HTTP status: the REST dispatcher maps unknown exception
+        // codes to 500, but a malformed token in the request is a client
+        // error, not a server failure.
+        $this->code = 400;
     }
 }
