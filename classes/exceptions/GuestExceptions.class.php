@@ -50,6 +50,11 @@ class GuestNotFoundException extends DetailedException
             'guest_not_found', // Message to give to the user
             array('selector' => $selector) // Real message to log
         );
+
+        // A real HTTP status: the REST dispatcher maps unknown exception
+        // codes to 500, but a request naming a guest that does not exist
+        // is a client condition, not a server error.
+        $this->code = 404;
     }
 }
 
@@ -155,6 +160,11 @@ class GuestExpiredException extends GuestException
     public function __construct($guest)
     {
         parent::__construct($guest, 'expired');
+
+        // A real HTTP status: the REST dispatcher maps unknown exception
+        // codes to 500, but visiting an expired guest link is a client
+        // condition, not a server failure.
+        $this->code = 410;
     }
 }
 
