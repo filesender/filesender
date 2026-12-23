@@ -70,6 +70,48 @@ try:
 except ModuleNotFoundError as e:
     ENCRYPTION_SUPPORTED = False
 
+# Transfer options known to TransferOptions on the server.
+# Unknown names are ignored silently by the server, so validate locally.
+KNOWN_TRANSFER_OPTIONS = (
+    'add_me_to_recipients',
+    'collection',
+    'email_daily_statistics',
+    'email_download_complete',
+    'email_me_copies',
+    'email_me_on_expire',
+    'email_recipient_when_transfer_expires',
+    'email_report_on_closing',
+    'email_upload_complete',
+    'enable_recipient_email_download_complete',
+    'encrypted_metadata',
+    'encryption',
+    'forward_server_name',
+    'forward_to_another_server',
+    'get_a_link',
+    'hide_sender_email',
+    'must_be_logged_in_to_download',
+    'openpgp_encrypt_passphrase_to_email',
+    'popup_on_complete',
+    'redirect_url_on_complete',
+    'storage_cloud_s3_bucket',
+    'verify_email_to_download',
+    'web_notification_when_upload_is_complete',
+)
+
+def parse_option_value(text):
+    """Convert an --option value string to bool/int/str"""
+    if text is None:
+        return True
+    low = text.strip().lower()
+    if low in ('1', 'true', 'yes', 'on'):
+        return True
+    if low in ('0', 'false', 'no', 'off'):
+        return False
+    try:
+        return int(text)
+    except ValueError:
+        return text
+
 class SupportedCryptTypes(Enum):
     """Enum of Encryption types implemented in this client"""
     AESGCM = "AES-GCM"
@@ -88,13 +130,17 @@ class FileSenderCLI:
     default_transfer_days_valid = 10
     username = None
     apikey = None
+    remote_application = False
+    get_a_link = False
 
     #config
     worker_count = 4
     worker_timeout = 180
+    worker_retries = 20
     max_chunk_retries = 20
     terasender_enabled = False
     max_transfer_files = 30
+    max_transfer_days_valid = 10
 
     files = {}
     transfer = None
@@ -111,6 +157,11 @@ class FileSenderCLI:
         if 'user' in config:
             self.username = config['user'].get('username')
             self.apikey = config['user'].get('apikey')
+            try:
+                self.remote_application = config['user'].getboolean('remote_application', fallback=False)
+            except ValueError:
+                print("Error: [user] remote_application in the config file must be a boolean (true/false)")
+                sys.exit(1)
 
         #argv
         parser = argparse.ArgumentParser(
@@ -123,7 +174,8 @@ class FileSenderCLI:
                 A config file can be added to {homepath}/.filesender/filesender.py.ini to avoid having to specify base URL, username and apikey on the command line.
 
                 Example (Config file is present):
-                python filesender.py -r recipient@example.com file1.txt''')
+                python filesender.py -r recipient@example.com file1.txt
+                python filesender.py --get-a-link -f sender@example.com file1.txt''')
         )
         parser.add_argument("files", help="path to file(s) to send", nargs='*',default="")
         parser.add_argument("-v", "--verbose", action="store_true")
@@ -132,6 +184,9 @@ class FileSenderCLI:
         parser.add_argument("-s", "--subject")
         parser.add_argument("-m", "--message")
         parser.add_argument("-g", "--guest", action="store_true")
+        parser.add_argument("--get-a-link", action="store_true", help="create a get-a-link transfer (no recipient emails) and print the download link")
+        parser.add_argument("--remote-application", action="store_true", help="authenticate as a remote application: username is the application name, apikey its secret")
+        parser.add_argument("--option", action="append", default=[], metavar="NAME[=VALUE]", help="set a transfer option (repeatable), e.g. --option email_me_on_expire=0 or --option get_a_link=1")
         parser.add_argument("-e", "--encrypted")
         parser.add_argument("-d", "--download" )
         parser.add_argument("-o","--output_dir" )
@@ -161,9 +216,9 @@ class FileSenderCLI:
         else:
             parser.add_argument("-b", "--base_url")
 
-        # if username is not a valid email address then ensure user supplies a valid email address
-        if self.username is None or not bool(re.match(r'([^@|\s]+@[^@]+\.[^@|\s]+)', self.username)):
-            required_named.add_argument("-f", "--from_address", help="filesender email from address", required=True)
+        # if username is not a valid email address then a from address must be supplied,
+        # but always allow -f so that it can also override the address of an email username
+        parser.add_argument("-f", "--from_address", help="filesender email from address")
 
         args = parser.parse_args()
         self.debug = args.verbose
@@ -181,6 +236,33 @@ class FileSenderCLI:
         self.arg_files = args.files
         self.subject=args.subject
         self.message=args.message
+        self.get_a_link = args.get_a_link
+        if args.remote_application:
+            self.remote_application = True
+
+        self.option_values = {}
+        for spec in args.option:
+            if '=' in spec:
+                name, raw = spec.split('=', 1)
+                value = parse_option_value(raw)
+            else:
+                name, value = spec, True
+            name = name.strip()
+            if name not in KNOWN_TRANSFER_OPTIONS:
+                print(f"Error: unknown transfer option '{name}'. Known options: {', '.join(KNOWN_TRANSFER_OPTIONS)}")
+                sys.exit(1)
+            if name == 'encryption':
+                print("Error: use -e/--encrypted to enable encryption and set its password (not --option encryption=...)")
+                sys.exit(1)
+            self.option_values[name] = value
+
+        if 'get_a_link' in self.option_values:
+            option_get_a_link = bool(self.option_values['get_a_link'])
+            if args.get_a_link and not option_get_a_link:
+                print("Error: --get-a-link conflicts with --option get_a_link=0")
+                sys.exit(1)
+            if option_get_a_link:
+                self.get_a_link = True
 
         if args.username is not None:
             self.username = args.username
@@ -191,6 +273,14 @@ class FileSenderCLI:
         if args.base_url is not None:
             self.base_url = args.base_url
 
+        # Normalize the base URL: accept the instance root or the REST endpoint,
+        # with or without a trailing slash. All requests and the request
+        # signature use the .../rest.php endpoint.
+        self.base_url = self.base_url.rstrip('/')
+        if not self.base_url.endswith('/rest.php'):
+            self.base_url += '/rest.php'
+        self.top_url = self.base_url[:-len('/rest.php')]
+
         # If the user uses the filesender.py.ini file from the GUI (generated by clidownload.php) then the
         # 'username' value in the ini file is impacted by the 'auth_sp_saml_uid_attribute' in the filesender
         # config.php file.
@@ -200,34 +290,33 @@ class FileSenderCLI:
         # If 'username' is a non-email address then allow user to specify an email address
         # as an argument (i.e. -f/--from_address) or else the script will fail.
         self.from_address = self.username
-        if hasattr(args, 'from_address'):
+        if args.from_address is not None:
             self.from_address = args.from_address
 
-        required_present = [self.apikey, self.base_url, (self.username or self.from_address), self.recipients]
-        if not self.guest:
-            required_present.append(self.arg_files)
+        username_is_email = bool(self.username) and bool(re.match(r'([^@|\s]+@[^@]+\.[^@|\s]+)', self.username))
 
-        if not all(required_present) and not self.download_link:
-            missing_fields:list[str] = []
-            if not self.apikey:
-                missing_fields.append("-a, --api-key")
-            if not self.base_url:
-                missing_fields.append("-b, --base_url")
-            if not self.username:
-                missing_fields.append("-u, --username")
-            if not self.recipients:
-                missing_fields.append("-r, --recipients")
-            if not self.guest and not self.arg_files:
-                missing_fields.append("[FILE]")
+        missing_fields:list[str] = []
+        if not self.apikey:
+            missing_fields.append("-a, --api-key")
+        if not self.base_url:
+            missing_fields.append("-b, --base_url")
+        if not self.username:
+            missing_fields.append("-u, --username")
+        if not username_is_email and not args.from_address:
+            missing_fields.append("-f, --from_address")
+        if not self.recipients and (self.guest or not self.get_a_link):
+            missing_fields.append("-r, --recipients" + ("" if self.guest else " (or --get-a-link)"))
+        if not self.guest and not self.arg_files:
+            missing_fields.append("[FILE]")
 
+        if missing_fields and not self.download_link:
             print(f"Missing required parameter, please provide the following: \n {','.join(missing_fields)}\n or -d --download with a valid download link")
             sys.exit(1)
 
         #configs
         try:
             info_response = requests.get(self.base_url+'/info', verify=True, timeout=60)
-            top_url = re.sub("rest.php$", "", self.base_url)
-            config_response = requests.get(top_url+'/filesender-config.js.php', verify=True, timeout=60) # for terasender config not in info.
+            config_response = requests.get(self.top_url+'/filesender-config.js.php', verify=True, timeout=60) # for terasender config not in info.
         except requests.exceptions.SSLError as exc:
             if not self.insecure:
                 print('Error: the SSL certificate of the server you are connecting to cannot be verified:')
@@ -239,9 +328,13 @@ class FileSenderCLI:
                 print(exc)
                 print('Running with --insecure flag, ignoring warning...')
                 info_response = requests.get(self.base_url+'/info', verify=False, timeout=60)
-                config_response = requests.get(top_url+'/filesender-config.js.php', verify=False, timeout=60)
+                config_response = requests.get(self.top_url+'/filesender-config.js.php', verify=False, timeout=60)
 
-        self.upload_chunk_size = int(info_response.json()['upload_chunk_size'])
+        try:
+            self.upload_chunk_size = int(info_response.json()['upload_chunk_size'])
+        except Exception:
+            print(f"Error: {self.base_url}/info did not return FileSender info JSON - check the base URL (-b or [system] base_url)")
+            sys.exit(1)
 
         try:
             regex_match = re.search(r"terasender_worker_count\D*(\d+)",config_response.text)
@@ -257,7 +350,7 @@ class FileSenderCLI:
             regex_match = re.search(r"max_transfer_days_valid\D*(\d+)",config_response.text)
             self.max_transfer_days_valid = int(regex_match.group(1))
             self.upload_crypted_chunk_size = self.upload_chunk_size + 32
-        except TypeError as e:
+        except (TypeError, AttributeError) as e:
             print("Failed to parse match, type error")
             print(e)
         except re.error as e:
@@ -283,6 +376,8 @@ class FileSenderCLI:
             print('recipients        : '+self.recipients)
             print('files             : '+','.join(self.arg_files))
             print('insecure          : '+str(self.insecure))
+            print('get_a_link        : '+str(self.get_a_link))
+            print('remote_application: '+str(self.remote_application))
 
         if self.encrypted and not self.download_link:
             if not ENCRYPTION_SUPPORTED:
@@ -361,7 +456,10 @@ class FileSenderCLI:
         init_data = {}
         for k in data:
             init_data[k] = data[k]
-        data['remote_user'] = self.username
+        if self.remote_application:
+            data['remote_application'] = self.username
+        else:
+            data['remote_user'] = self.username
         data['timestamp'] = str(round(time.time()))
         signed = bytes(method+'&'+self.base_url.replace('https://','',1).replace('http://','',1)+path+'?'+('&'.join(self.flatten(data))), 'ascii')
 
@@ -424,6 +522,8 @@ class FileSenderCLI:
 
         if code!=200:
             if method!='post' or code!=201:
+                if 400 <= code < 500 and code not in (408, 429):
+                    raise ValueError('Http error '+str(code)+' '+response.text)
                 if try_count > self.worker_retries:
                     raise ValueError('Http error '+str(code)+' '+response.text)
 
@@ -460,7 +560,7 @@ class FileSenderCLI:
         if options is None:
             options = []
 
-        to = [x.strip() for x in recipients.split(',')]
+        to = [x.strip() for x in recipients.split(',') if x.strip()]
         transfer_content = {
             'from': self.from_address,
             'files': files,
@@ -828,7 +928,11 @@ class FileSenderCLI:
             files_transfer.append(file_transfer_object)
         self.release_list(file_list) # don't need it anymore
 
-        troptions = {'get_a_link':0}
+        troptions = dict(self.option_values)
+        if self.get_a_link:
+            troptions['get_a_link'] = 1
+        elif 'get_a_link' not in troptions:
+            troptions['get_a_link'] = 0
         self.transfer = self.post_transfer(files_transfer,
                                            self.recipients,
                                            subject=self.subject,
@@ -876,6 +980,13 @@ class FileSenderCLI:
             self.transfer_complete(self.transfer)
             if self.progress:
                 print('Upload Complete')
+            if self.get_a_link:
+                token = next((r.get('token') for r in self.transfer.get('recipients', [])
+                              if r.get('token')), None)
+                if token:
+                    print('Download link: ' + self.top_url + '/?s=download&token=' + token)
+                else:
+                    print('Transfer complete, ID: ' + str(self.transfer.get('id')))
 
         except Exception as inst:
             print(type(inst))
