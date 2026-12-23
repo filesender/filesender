@@ -70,6 +70,48 @@ try:
 except ModuleNotFoundError as e:
     ENCRYPTION_SUPPORTED = False
 
+# Transfer options known to TransferOptions on the server.
+# Unknown names are ignored silently by the server, so validate locally.
+KNOWN_TRANSFER_OPTIONS = (
+    'add_me_to_recipients',
+    'collection',
+    'email_daily_statistics',
+    'email_download_complete',
+    'email_me_copies',
+    'email_me_on_expire',
+    'email_recipient_when_transfer_expires',
+    'email_report_on_closing',
+    'email_upload_complete',
+    'enable_recipient_email_download_complete',
+    'encrypted_metadata',
+    'encryption',
+    'forward_server_name',
+    'forward_to_another_server',
+    'get_a_link',
+    'hide_sender_email',
+    'must_be_logged_in_to_download',
+    'openpgp_encrypt_passphrase_to_email',
+    'popup_on_complete',
+    'redirect_url_on_complete',
+    'storage_cloud_s3_bucket',
+    'verify_email_to_download',
+    'web_notification_when_upload_is_complete',
+)
+
+def parse_option_value(text):
+    """Convert an --option value string to bool/int/str"""
+    if text is None:
+        return True
+    low = text.strip().lower()
+    if low in ('1', 'true', 'yes', 'on'):
+        return True
+    if low in ('0', 'false', 'no', 'off'):
+        return False
+    try:
+        return int(text)
+    except ValueError:
+        return text
+
 class SupportedCryptTypes(Enum):
     """Enum of Encryption types implemented in this client"""
     AESGCM = "AES-GCM"
@@ -140,6 +182,7 @@ class FileSenderCLI:
         parser.add_argument("-g", "--guest", action="store_true")
         parser.add_argument("--get-a-link", action="store_true", help="create a get-a-link transfer (no recipient emails) and print the download link")
         parser.add_argument("--remote-application", action="store_true", help="authenticate as a remote application: username is the application name, apikey its secret")
+        parser.add_argument("--option", action="append", default=[], metavar="NAME[=VALUE]", help="set a transfer option (repeatable), e.g. --option email_me_on_expire=0 or --option get_a_link=1")
         parser.add_argument("-e", "--encrypted")
         parser.add_argument("-d", "--download" )
         parser.add_argument("-o","--output_dir" )
@@ -192,6 +235,30 @@ class FileSenderCLI:
         self.get_a_link = args.get_a_link
         if args.remote_application:
             self.remote_application = True
+
+        self.option_values = {}
+        for spec in args.option:
+            if '=' in spec:
+                name, raw = spec.split('=', 1)
+                value = parse_option_value(raw)
+            else:
+                name, value = spec, True
+            name = name.strip()
+            if name not in KNOWN_TRANSFER_OPTIONS:
+                print(f"Error: unknown transfer option '{name}'. Known options: {', '.join(KNOWN_TRANSFER_OPTIONS)}")
+                sys.exit(1)
+            if name == 'encryption':
+                print("Error: use -e/--encrypted to enable encryption and set its password (not --option encryption=...)")
+                sys.exit(1)
+            self.option_values[name] = value
+
+        if 'get_a_link' in self.option_values:
+            option_get_a_link = bool(self.option_values['get_a_link'])
+            if args.get_a_link and not option_get_a_link:
+                print("Error: --get-a-link conflicts with --option get_a_link=0")
+                sys.exit(1)
+            if option_get_a_link:
+                self.get_a_link = True
 
         if args.username is not None:
             self.username = args.username
@@ -857,7 +924,11 @@ class FileSenderCLI:
             files_transfer.append(file_transfer_object)
         self.release_list(file_list) # don't need it anymore
 
-        troptions = {'get_a_link': 1} if self.get_a_link else {'get_a_link': 0}
+        troptions = dict(self.option_values)
+        if self.get_a_link:
+            troptions['get_a_link'] = 1
+        elif 'get_a_link' not in troptions:
+            troptions['get_a_link'] = 0
         self.transfer = self.post_transfer(files_transfer,
                                            self.recipients,
                                            subject=self.subject,
