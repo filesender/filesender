@@ -1292,6 +1292,42 @@ User language detection is done in the following order:
 
 ---
 
+### Diagnosing a missing notification without changing the mail setup
+
+This checklist is for an administrator investigating a notification that
+appeared to be submitted but was not observed by its intended recipient.
+Keep the deployment's existing mail transport and configuration unchanged
+while collecting evidence.
+
+1. Record the time and timezone of the attempted notification and the relevant
+   application outcome. A successful PHP `mail()` result means the message
+   was accepted for delivery by the configured mail system; it does not prove
+   recipient delivery.
+2. Keep the sender identities separate. `email_from` concerns the visible
+   From header, while `email_reply_to` concerns replies. Consult
+   `email_return_path` and the deployment's PHP/mail-transport settings, but
+   confirm the actual envelope sender from the mail system's evidence.
+   Do not assume that a visible header proves which envelope sender was used.
+   Where a `mail()` `-r` argument is involved, verify its handling in that
+   deployment rather than changing it as a diagnostic shortcut.
+3. Ask the administrator of the existing mail transport to correlate that
+   attempt with its local message or queue identifier. Separate acceptance
+   by the local mail system, a pending or failed onward attempt, and an
+   acceptance response from the recipient's mail server.
+4. Check the existing bounce-handling route for a delivery-status report
+   associated with the same attempt. An absent bounce is not proof of
+   delivery. Preserve the deployment's current bounce-processing setup.
+5. If further observation is needed, agree a separate isolated test using an
+   owned mailbox and fictional metadata. Distinguish recipient-server
+   acceptance from actual observation in that mailbox; neither establishes
+   that a person read the notification.
+
+For a support report, share only the minimum redacted timing, identifiers and
+transport outcomes needed to correlate the attempt. Do not include real file
+names or contents, transfer/download URLs, tokens, identity-provider
+attributes, credentials or other users' message bodies. This checklist does
+not require a different mail provider or a change to the default deployment.
+
 ### email_from
 
 * __description:__ <span style="background-color:orange">sets the email From: header to either an explicit value or fills it with the sender's email address as received from the identity service provider in the "mail" attribute.  Is this the body From:?</span>
